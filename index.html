@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoltEase – Electric scooters on EMI or rent</title>
+<meta name="claude:search" content="VoltEase is a mobile booking app for electric scooters in India. A rider picks a city and hub, chooses to own on monthly EMI or rent weekly, selects a scooter, completes Aadhaar and PAN KYC, and confirms the booking. Similar to EV rental and instalment apps. Demo with sample prices.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F6B57">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F7F3;--card:#fff;--ink:#10302E;--mut:#5B706E;--line:#D5DFD9;--brand:#0F6B57;--bi:#fff;--amb:#F2A900;--soft:#E6F1EC;--err:#B42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1A19;--card:#132624;--ink:#E8F1EE;--mut:#9AB3AE;--line:#244240;--brand:#3FC1A0;--bi:#04211A;--soft:#17332F;--err:#FF8A80}}
+:root[data-theme="dark"]{--bg:#0C1A19;--card:#132624;--ink:#E8F1EE;--mut:#9AB3AE;--line:#244240;--brand:#3FC1A0;--bi:#04211A;--soft:#17332F;--err:#FF8A80}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Hind,"Noto Sans Devanagari",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,.num,.brand{font-family:Sora,Hind,system-ui,sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:14px 18px 120px}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
+.brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--brand);color:var(--bi);display:grid;place-items:center}
+.lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font:600 14px Hind,sans-serif;cursor:pointer}
+.bar{display:flex;gap:6px;margin:4px 0 22px}
+.bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.bar i.on{background:var(--brand)}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 20px}
+label,.lbl{display:block;font-weight:600;font-size:14px;margin:18px 0 8px}
+select,input[type=text],input[type=tel]{width:100%;font:500 17px Hind,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+select:focus,input:focus,button:focus-visible,.card:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 16px;font:600 15px Hind,sans-serif;cursor:pointer}
+.chip.sel{border-color:var(--brand);background:var(--soft)}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;color:var(--ink);font:inherit;cursor:pointer}
+.card.sel{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card b{font-family:Sora,Hind,sans-serif;font-size:17px}
+.mut{color:var(--mut);font-size:14px}
+.price{font-family:Sora,sans-serif;font-weight:700;font-size:18px;color:var(--brand)}
+.tag{display:inline-block;background:var(--amb);color:#2B1D00;font-size:12px;font-weight:600;border-radius:8px;padding:1px 8px;margin-left:6px}
+.scoot{color:var(--brand);margin:0 0 6px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:4px 16px 16px;margin-top:6px}
+.big{text-align:center;padding:14px 0 2px}
+.big .num{font-size:34px;font-weight:700;color:var(--brand);margin:0}
+.sum{width:100%;border-collapse:collapse;font-size:15px}
+.sum td{padding:10px 0;border-bottom:1px solid var(--line)}
+.sum td:last-child{text-align:right;font-weight:600}
+.err{color:var(--err);font-weight:600;margin:14px 0 0}
+.file{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.file input{display:none}
+.file span.n{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn2{border:1.5px solid var(--brand);color:var(--brand);background:transparent;border-radius:10px;padding:7px 14px;font:600 14px Hind,sans-serif;cursor:pointer;white-space:nowrap}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
+.foot div{max-width:480px;margin:0 auto;display:flex;gap:10px}
+.cta{flex:1;border:0;border-radius:16px;background:var(--brand);color:var(--bi);font:700 17px Sora,Hind,sans-serif;padding:16px;cursor:pointer}
+.cta:disabled{opacity:.4;cursor:not-allowed}
+.back{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;width:56px;font-size:20px;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:14px;color:var(--mut)}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--brand)}
+.done{text-align:center;padding-top:20px}
+.ok{width:72px;height:72px;border-radius:50%;background:var(--brand);color:var(--bi);display:grid;place-items:center;margin:0 auto 16px;font-size:36px}
+.id{font-family:Sora,sans-serif;font-weight:700;font-size:22px;letter-spacing:1px;background:var(--soft);border-radius:12px;padding:10px;margin:14px 0}
+.note{font-size:13px;color:var(--mut);margin-top:22px}
+@media (prefers-reduced-motion:no-preference){.ok{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.5);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>VoltEase</div>
+    <button class="lang" id="lang" aria-label="Language">हिं</button>
+  </header>
+  <div class="bar" id="bar"></div>
+  <main id="app"></main>
+</div>
+<div class="foot" id="foot"><div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const T={
+en:{s0:"Where and how?",s0s:"Pick your pickup city, hub and plan.",city:"Pickup city",selcity:"Select city",hub:"Pickup hub",ptype:"Plan type",own:"Ownership plan",ownd:"Own your scooter in simple monthly instalments",rent:"Rental plan",rentd:"Take a scooter on a weekly rental",
+s1:"Choose your scooter",s1s:"Prices are sample prices for this demo.",range:"Range",wk:"/week",mo:"/month",refurb:"Refurbished",ways:"Ways to pay",full:"Full payment",monthly:"Monthly plan",down:"Down payment",tenure:"Tenure",months:"months",youpay:"Monthly you pay",fullnote:"No interest when you pay in full.",emi:"Interest 12% a year (flat), sample rate.",rentnote:"Weekly rent",dep:"Refundable deposit",
+s2:"Your account",s2s:"Create an account to track your booking. KYC is done at the hub.",aad:"Aadhaar number",pan:"PAN number",upl:"Upload",chg:"Change",aadp:"Aadhaar photo",panp:"PAN photo",consent:"I agree to share my documents for KYC verification.",
+s3:"Review and book",s3s:"Check your booking, then confirm.",r_city:"City",r_hub:"Hub",r_plan:"Plan",r_veh:"Scooter",r_pay:"Payment",due:"Pay now",how:"How will you pay?",upi:"UPI",athub:"At the hub",
+next:"Continue",book:"Confirm booking",done:"Booking confirmed",doneS:"Visit your hub with original Aadhaar and PAN to collect your scooter.",bid:"Booking ID",again:"Book another scooter",demo:"Pilot version. No online payment yet. Bring original Aadhaar and PAN to the hub.",
+e_aad:"Enter a valid 12-digit Aadhaar number.",e_pan:"Enter a valid PAN, like ABCDE1234F.",e_file:"Upload photos of both Aadhaar and PAN.",e_c:"Tick the consent box to continue.",rs:"₹"},
+hi:{s0:"कहाँ और कैसे?",s0s:"पिकअप शहर, हब और प्लान चुनें।",city:"पिकअप शहर",selcity:"शहर चुनें",hub:"पिकअप हब",ptype:"प्लान का प्रकार",own:"ओनरशिप प्लान",ownd:"आसान मासिक किस्तों में अपना स्कूटर लें",rent:"रेंटल प्लान",rentd:"साप्ताहिक किराये पर स्कूटर लें",
+s1:"अपना स्कूटर चुनें",s1s:"इस डेमो में कीमतें सैंपल हैं।",range:"रेंज",wk:"/हफ्ता",mo:"/महीना",refurb:"रीफर्बिश्ड",ways:"भुगतान का तरीका",full:"पूरा भुगतान",monthly:"मासिक किस्त",down:"डाउन पेमेंट",tenure:"अवधि",months:"महीने",youpay:"आप हर महीने देंगे",fullnote:"पूरा भुगतान करने पर कोई ब्याज नहीं।",emi:"ब्याज 12% सालाना (फ्लैट), सैंपल दर।",rentnote:"साप्ताहिक किराया",dep:"वापसी योग्य डिपॉज़िट",
+s2:"आपका अकाउंट",s2s:"बुकिंग देखने के लिए अकाउंट बनाएँ। KYC हब पर होगा।",aad:"आधार नंबर",pan:"पैन नंबर",upl:"अपलोड",chg:"बदलें",aadp:"आधार की फोटो",panp:"पैन की फोटो",consent:"मैं KYC वेरिफिकेशन के लिए अपने दस्तावेज़ देने को सहमत हूँ।",
+s3:"जाँचें और बुक करें",s3s:"बुकिंग देखें, फिर पक्की करें।",r_city:"शहर",r_hub:"हब",r_plan:"प्लान",r_veh:"स्कूटर",r_pay:"भुगतान",due:"अभी देना है",how:"भुगतान कैसे करेंगे?",upi:"UPI",athub:"हब पर",
+next:"आगे बढ़ें",book:"बुकिंग पक्की करें",done:"बुकिंग पक्की हो गई",doneS:"स्कूटर लेने के लिए असली आधार और पैन लेकर अपने हब पर जाएँ।",bid:"बुकिंग ID",again:"दूसरा स्कूटर बुक करें",demo:"पायलट वर्ज़न। अभी ऑनलाइन भुगतान नहीं है। हब पर असली आधार और पैन लाएँ।",
+e_aad:"सही 12 अंकों का आधार नंबर डालें।",e_pan:"सही पैन डालें, जैसे ABCDE1234F।",e_file:"आधार और पैन दोनों की फोटो अपलोड करें।",e_c:"आगे बढ़ने के लिए सहमति पर टिक करें।",rs:"₹"}};
+let CITIES={},HUB={};const _x={Delhi:["Laxmi Nagar Hub","Dwarka Hub"],Jaipur:["Malviya Nagar Hub","Mansarovar Hub"],Lucknow:["Gomti Nagar Hub","Alambagh Hub"],Patna:["Boring Road Hub","Kankarbagh Hub"],Indore:["Vijay Nagar Hub","Palasia Hub"]};
+let M=[];const _m=[{id:"s1",n:"Volt S1",price:33000,rent:950,dep:2000,rg:80},{id:"s1r",n:"Volt S1",tag:1,price:27500,rent:800,dep:1500,rg:70},{id:"mx",n:"Volt Max",price:48000,rent:1300,dep:3000,rg:110}];
+Object.assign(T.en,{name:"Full name",phone:"Mobile number",email:"Email",pw:"Password (min 6)",signup:"Create account",signin:"I already have an account",tosignup:"New here? Create account",e_name:"Enter your name.",e_phone:"Enter a 10-digit mobile number.",e_mail:"Enter a valid email.",e_pw:"Password needs at least 6 characters.",chkmail:"Account created. Check your email to confirm, then sign in.",wait:"Please wait…",fail:"Something went wrong. Try again.",loadfail:"Could not load data. Check your internet."});
+Object.assign(T.hi,{name:"पूरा नाम",phone:"मोबाइल नंबर",email:"ईमेल",pw:"पासवर्ड (कम से कम 6)",signup:"अकाउंट बनाएँ",signin:"मेरा अकाउंट पहले से है",tosignup:"नए हैं? अकाउंट बनाएँ",e_name:"अपना नाम डालें।",e_phone:"10 अंकों का मोबाइल नंबर डालें।",e_mail:"सही ईमेल डालें।",e_pw:"पासवर्ड कम से कम 6 अक्षर का हो।",chkmail:"अकाउंट बन गया। ईमेल से कन्फर्म करें, फिर साइन इन करें।",wait:"कृपया रुकें…",fail:"कुछ गड़बड़ हुई। फिर कोशिश करें।",loadfail:"डेटा नहीं मिला। इंटरनेट जाँचें।"});
+const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
+const S={mode:"up",name:"",phone:"",email:"",pw:"",busy:false,lang:"en",step:0,city:"",hub:"",type:"",model:"",pay:"monthly",down:0,tenure:9,aad:"",pan:"",f1:"",f2:"",ok:false,method:"upi",err:"",id:""};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=k=>T[S.lang][k], R=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const mod=()=>M.find(m=>m.id===S.model);
+const downs=m=>[Math.round(m.price*.2/500)*500,Math.round(m.price*.25/500)*500];
+const emi=(m,d,n)=>Math.round((m.price-d)*(1+.12*n/12)/n/10)*10;
+const scoot='<svg class="scoot" width="120" height="56" viewBox="0 0 120 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="42" r="9"/><circle cx="98" cy="42" r="9"/><path d="M22 42h14l8-12h30l12 12M82 30l-6-18h-8M44 30c0-6 4-8 8-8h22"/><path d="M50 22h20" stroke-width="5"/></svg>';
+const up=()=>S.type==="own"?(S.pay==="full"?mod().price:S.down):mod().dep+mod().rent;
+function planLabel(){const m=mod();return S.type==="own"?(S.pay==="full"?t("full"):t("monthly")+" · "+S.tenure+" "+t("months")+" · "+R(emi(m,S.down,S.tenure))+t("mo")):t("rent")+" · "+R(m.rent)+t("wk")}
+function go(n){S.step=n;S.err="";render();window.scrollTo(0,0)}
+function set(k,v,r=true){S[k]=v;if(k==="city")S.hub="";if(k==="model"){const m=mod();S.down=downs(m)[0]}if(r)render()}
+async function next(){
+ if(S.busy)return;
+ if(S.step===2){
+  const e=S.email.trim().toLowerCase();
+  if(S.mode==="up"){if(S.name.trim().length<2)return fail("e_name");if(!/^[0-9]{10}$/.test(S.phone))return fail("e_phone")}
+  if(!/^\S+@\S+\.\S+$/.test(e))return fail("e_mail");if(S.pw.length<6)return fail("e_pw");
+  S.busy=true;S.err=t("wait");render();
+  try{
+   let r;
+   if(S.mode==="up"){r=await SB.auth.signUp({email:e,password:S.pw,options:{data:{name:S.name.trim(),phone:S.phone}}});
+    if(!r.error&&!r.data.session){S.busy=false;S.mode="in";return fail("chkmail")}}
+   else r=await SB.auth.signInWithPassword({email:e,password:S.pw});
+   S.busy=false;if(r.error){S.err=r.error.message;render();return}
+   if(S.mode==="in"&&!S.name){S.name=(r.data.user.user_metadata||{}).name||"Customer";S.phone=(r.data.user.user_metadata||{}).phone||"0000000000"}
+  }catch(x){S.busy=false;return fail("fail")}
+ }
+ if(S.step===3){
+  S.busy=true;S.err="";render();
+  const m=mod(),id="VE"+Math.random().toString(36).slice(2,8).toUpperCase();
+  const row={booking_code:id,customer_name:S.name.trim()||"Customer",phone:/^[0-9]{10}$/.test(S.phone)?S.phone:"0000000000",hub_id:HUB[S.city+"|"+S.hub],model_id:m.id,plan_type:S.type,upfront_amount:up(),pay_method:S.method};
+  if(S.type==="own"){row.pay_mode=S.pay;if(S.pay==="monthly"){row.down_payment=S.down;row.tenure_months=S.tenure;row.monthly_emi=emi(m,S.down,S.tenure)}}
+  try{const r=await SB.from("bookings").insert(row);S.busy=false;if(r.error){S.err=r.error.message;render();return}S.id=id}
+  catch(x){S.busy=false;return fail("fail")}
+ }
+ go(S.step+1)}
+async function load(){
+ try{
+  const [h,m]=await Promise.all([SB.from("hubs").select("id,city,name").eq("active",true).order("city"),SB.from("scooter_models").select("*").eq("active",true).order("price")]);
+  if(h.error||m.error)throw 1;
+  CITIES={};HUB={};h.data.forEach(x=>{(CITIES[x.city]=CITIES[x.city]||[]).push(x.name);HUB[x.city+"|"+x.name]=x.id});
+  M=m.data.map(x=>({id:x.id,n:x.name,tag:x.is_refurbished,price:x.price,rent:x.weekly_rent,dep:x.deposit,rg:x.range_km}));
+ }catch(x){S.err=t("loadfail")}
+ render()}
+function fail(k){S.err=t(k);render();return}
+function ready(){if(S.step===0)return S.city&&S.hub&&S.type;if(S.step===1)return !!S.model;return true}
+function view(){
+ if(S.err&&S.step!==2)return `<p class="err" role="alert">${esc(S.err)}</p>`+(S.step===3?viewBody():"");return viewBody()}
+function viewBody(){
+ const m=S.model?mod():null;
+ if(S.step===0)return `<h1>${t("s0")}</h1><p class="sub">${t("s0s")}</p>
+ <label for="city">${t("city")}</label><select id="city" onchange="set('city',this.value)"><option value="">${t("selcity")}</option>${Object.keys(CITIES).map(c=>`<option ${S.city===c?"selected":""}>${c}</option>`).join("")}</select>
+ ${S.city?`<div class="lbl">${t("hub")}</div><div class="chips">${CITIES[S.city].map(h=>`<button class="chip ${S.hub===h?"sel":""}" onclick="set('hub','${h}')">${h}</button>`).join("")}</div>`:""}
+ <div class="lbl">${t("ptype")}</div>
+ <button class="card ${S.type==="own"?"sel":""}" onclick="set('type','own')"><div class="row"><b>${t("own")}</b></div><div class="mut">${t("ownd")}</div></button>
+ <button class="card ${S.type==="rent"?"sel":""}" onclick="set('type','rent')"><div class="row"><b>${t("rent")}</b></div><div class="mut">${t("rentd")}</div></button>`;
+ if(S.step===1)return `<h1>${t("s1")}</h1><p class="sub">${t("s1s")}</p>
+ ${M.map(x=>`<button class="card ${S.model===x.id?"sel":""}" onclick="set('model','${x.id}')">${scoot}<div class="row"><b>${x.n}${x.tag?`<span class="tag">${t("refurb")}</span>`:""}</b><span class="price">${S.type==="own"?R(x.price):R(x.rent)+t("wk")}</span></div><div class="mut">${t("range")} ${x.rg} km</div></button>`).join("")}
+ ${m?(S.type==="own"?`<div class="panel"><div class="lbl">${t("ways")}</div><div class="chips"><button class="chip ${S.pay==="full"?"sel":""}" onclick="set('pay','full')">${t("full")}</button><button class="chip ${S.pay==="monthly"?"sel":""}" onclick="set('pay','monthly')">${t("monthly")}</button></div>
+ ${S.pay==="monthly"?`<div class="lbl">${t("down")}</div><div class="chips">${downs(m).map(d=>`<button class="chip ${S.down===d?"sel":""}" onclick="set('down',${d})">${R(d)}</button>`).join("")}</div>
+ <div class="lbl">${t("tenure")}</div><div class="chips">${[6,9,12].map(n=>`<button class="chip ${S.tenure===n?"sel":""}" onclick="set('tenure',${n})">${n} ${t("months")}</button>`).join("")}</div>
+ <div class="big"><div class="mut">${t("youpay")}</div><p class="num">${R(emi(m,S.down,S.tenure))}</p><div class="mut">${t("emi")}</div></div>`:`<div class="big"><p class="num">${R(m.price)}</p><div class="mut">${t("fullnote")}</div></div>`}</div>`
+ :`<div class="panel"><table class="sum"><tr><td>${t("rentnote")}</td><td>${R(m.rent)}${t("wk")}</td></tr><tr><td>${t("dep")}</td><td>${R(m.dep)}</td></tr></table></div>`):""}`;
+ if(S.step===2)return `<h1>${t("s2")}</h1><p class="sub">${t("s2s")}</p>
+ ${S.mode==="up"?`<label for="nm">${t("name")}</label><input id="nm" type="text" maxlength="80" autocomplete="name" value="${esc(S.name)}" oninput="S.name=this.value">
+ <label for="ph">${t("phone")}</label><input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="${esc(S.phone)}" oninput="S.phone=this.value">`:""}
+ <label for="em">${t("email")}</label><input id="em" type="text" inputmode="email" autocapitalize="none" autocomplete="email" value="${esc(S.email)}" oninput="S.email=this.value">
+ <label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="${S.mode==="up"?"new-password":"current-password"}" value="${esc(S.pw)}" oninput="S.pw=this.value" style="width:100%;font:500 17px Hind,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px">
+ <p style="margin-top:16px"><button class="btn2" onclick="S.mode=S.mode==='up'?'in':'up';S.err='';render()">${S.mode==="up"?t("signin"):t("tosignup")}</button></p>
+ ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}`;
+ if(S.step===3)return `<h1>${t("s3")}</h1><p class="sub">${t("s3s")}</p>
+ <div class="panel"><table class="sum"><tr><td>${t("r_city")}</td><td>${S.city}</td></tr><tr><td>${t("r_hub")}</td><td>${S.hub}</td></tr><tr><td>${t("r_veh")}</td><td>${m.n}${m.tag?" ("+t("refurb")+")":""}</td></tr><tr><td>${t("r_plan")}</td><td>${planLabel()}</td></tr></table>
+ <div class="big"><div class="mut">${t("due")}</div><p class="num">${R(up())}</p></div></div>
+ <div class="lbl">${t("how")}</div><div class="chips"><button class="chip ${S.method==="upi"?"sel":""}" onclick="set('method','upi')">${t("upi")}</button><button class="chip ${S.method==="hub"?"sel":""}" onclick="set('method','hub')">${t("athub")}</button></div>`;
+ return `<div class="done"><div class="ok" aria-hidden="true">✓</div><h1>${t("done")}</h1><p class="sub">${t("doneS")}</p><div class="mut">${t("bid")}</div><div class="id">${S.id}</div>
+ <div class="panel" style="text-align:left"><table class="sum"><tr><td>${t("r_hub")}</td><td>${S.hub}, ${S.city}</td></tr><tr><td>${t("r_veh")}</td><td>${m.n}</td></tr><tr><td>${t("due")}</td><td>${R(up())}</td></tr></table></div>
+ <p class="note">${t("demo")}</p></div>`;
+}
+function render(){
+ $("#app").innerHTML=view();
+ $("#bar").innerHTML=[0,1,2,3].map(i=>`<i class="${i<=Math.min(S.step,3)?"on":""}"></i>`).join("");
+ const last=S.step===4,lbl=S.step===3?t("book"):last?t("again"):t("next");
+ $("#foot").firstElementChild.innerHTML=(S.step>0&&!last?`<button class="back" onclick="go(S.step-1)" aria-label="Back">←</button>`:"")+`<button class="cta" ${ready()&&!S.busy?"":"disabled"} onclick="${last?"reset()":"next()"}">${lbl}</button>`;
+ document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";
+}
+function reset(){Object.assign(S,{step:0,city:"",hub:"",type:"",model:"",err:""});render();window.scrollTo(0,0)}
+const $=s=>document.querySelector(s);
+document.getElementById("lang").onclick=()=>{S.lang=S.lang==="en"?"hi":"en";render()};
+render();load();
+</script>
+</body>
+</html>
