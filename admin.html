@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoltEase Admin</title>
+<meta name="claude:search" content="VoltEase admin page. The owner signs in and sees all scooter bookings, filters them by status, and marks each as confirmed, delivered or cancelled.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#F5F7F3;--card:#fff;--ink:#10302E;--mut:#5B706E;--line:#D5DFD9;--brand:#0F6B57;--bi:#fff;--err:#B42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0C1A19;--card:#132624;--ink:#E8F1EE;--mut:#9AB3AE;--line:#244240;--brand:#3FC1A0;--bi:#04211A;--err:#FF8A80}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:22px;margin:4px 0 12px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;background:var(--brand);color:var(--bi);cursor:pointer}
+button.g{background:transparent;color:var(--brand);border:1.5px solid var(--brand);padding:8px 12px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.r{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.m{color:var(--mut);font-size:14px}
+.err{color:var(--err);font-weight:600}
+.pill{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--line)}
+.pill.confirmed{background:#F2A900;color:#2B1D00}.pill.delivered{background:var(--brand);color:var(--bi)}.pill.cancelled{background:var(--err);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="w"><div class="top"><h1>VoltEase Admin</h1><button class="g" id="out" hidden>Sign out</button></div><div id="app"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
+let rows=[],filter="all",msg="";
+function login(err){
+ $("#out").hidden=true;
+ app.innerHTML=`<p class="m">Owner sign in</p><input id="e" type="text" inputmode="email" autocapitalize="none" placeholder="Email"><input id="p" type="password" placeholder="Password"><button id="go">Sign in</button>${err?`<p class="err" role="alert">${esc(err)}</p>`:""}`;
+ $("#go").onclick=async()=>{
+  const r=await SB.auth.signInWithPassword({email:$("#e").value.trim().toLowerCase(),password:$("#p").value});
+  if(r.error)return login(r.error.message);
+  start()};
+}
+async function start(){
+ const u=await SB.auth.getUser();
+ if(!u.data.user)return login();
+ $("#out").hidden=false;
+ const a=await SB.from("admins").select("user_id").maybeSingle();
+ if(!a.data){app.innerHTML=`<p class="err">This account is not an admin.</p>`;return}
+ await load();
+}
+async function load(){
+ const r=await SB.from("admin_bookings").select("*").order("created_at",{ascending:false}).limit(200);
+ if(r.error){app.innerHTML=`<p class="err">${esc(r.error.message)}</p>`;return}
+ rows=r.data;draw();
+}
+function draw(){
+ const list=rows.filter(x=>filter==="all"||x.status===filter);
+ const cnt=s=>rows.filter(x=>x.status===s).length;
+ app.innerHTML=`<select id="f" aria-label="Filter">${["all","pending","confirmed","delivered","cancelled"].map(s=>`<option value="${s}" ${filter===s?"selected":""}>${s==="all"?"All ("+rows.length+")":s+" ("+cnt(s)+")"}</option>`).join("")}</select>
+ ${msg?`<p class="err">${esc(msg)}</p>`:""}
+ ${list.length?list.map(b=>`<div class="card"><div class="r"><b>${esc(b.booking_code)}</b><span class="pill ${esc(b.status)}">${esc(b.status)}</span></div>
+ <div>${esc(b.customer_name)} · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>
+ <div class="m">${esc(b.model_name)}${b.is_refurbished?" (refurbished)":""} · ${esc(b.city)}, ${esc(b.hub_name)}</div>
+ <div class="m">${b.plan_type==="own"?(b.pay_mode==="full"?"Own, full payment":"Own, EMI "+R(b.monthly_emi)+"/month × "+esc(b.tenure_months)+", down "+R(b.down_payment)):"Rental"} · Pay now ${R(b.upfront_amount)} (${b.pay_method==="upi"?"UPI":"at hub"})</div>
+ <div class="m">${esc(new Date(b.created_at).toLocaleString("en-IN"))}</div>
+ <div class="acts">${["confirmed","delivered","cancelled","pending"].filter(s=>s!==b.status).map(s=>`<button class="g" onclick="setStatus('${esc(b.id)}','${s}')">${s}</button>`).join("")}</div></div>`).join(""):`<p class="m">No bookings.</p>`}
+ <button class="g" onclick="load()">Refresh</button>`;
+ $("#f").onchange=e=>{filter=e.target.value;draw()};
+}
+async function setStatus(id,s){
+ msg="";const r=await SB.from("bookings").update({status:s}).eq("id",id);
+ if(r.error)msg=r.error.message;
+ await load();
+}
+$("#out").onclick=async()=>{await SB.auth.signOut();login()};
+start();
+</script>
+</body>
+</html>
