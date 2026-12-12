@@ -77,11 +77,14 @@ select:focus,input:focus,button:focus-visible,.card:focus-visible{outline:3px so
 .id{font-family:Sora,sans-serif;font-weight:700;font-size:22px;letter-spacing:1.5px;background:var(--soft);color:var(--brand);border-radius:12px;padding:10px;margin:14px 0}
 .note{font-size:13px;color:var(--mut);margin-top:22px}
 a{color:var(--brand)}
+.th.real{background-size:cover;background-position:center}
+.pill{font:700 12px Sora,sans-serif;border-radius:8px;padding:2px 9px;background:var(--line);color:var(--ink)}.pill.confirmed{background:#F2A900;color:#2B1D00}.pill.delivered{background:#1a7f4b;color:#fff}.pill.cancelled{background:var(--err);color:#fff}
+.cx{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px}.cx .acts{display:flex;gap:8px;margin-top:8px}
 @media (prefers-reduced-motion:no-preference){.ok{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.5);opacity:0}}}
 </style>
 </head>
 <body>
-<header class="hdr"><div class="in"><div class="brand"><img src="icon-192.png" alt=""><span>Volt<em>Ease</em></span></div><button class="lang" id="lang" aria-label="Language">हिं</button></div></header>
+<header class="hdr"><div class="in"><div class="brand"><img src="icon-192.png" alt=""><span>Volt<em>Ease</em></span></div><div style="display:flex;gap:8px"><button class="lang" id="mb">My bookings</button><button class="lang" id="lang" aria-label="Language">हिं</button></div></div></header>
 <div class="wrap">
   <ol class="steps" id="bar"></ol>
   <main id="app"></main>
@@ -102,10 +105,10 @@ s2:"आपका अकाउंट",s2s:"बुकिंग देखने क
 s3:"जाँचें और बुक करें",s3s:"बुकिंग देखें, फिर पक्की करें।",r_city:"शहर",r_hub:"हब",r_plan:"प्लान",r_veh:"स्कूटर",r_pay:"भुगतान",due:"अभी देना है",how:"भुगतान कैसे करेंगे?",upi:"UPI",athub:"हब पर",
 next:"आगे बढ़ें",book:"बुकिंग पक्की करें",done:"बुकिंग पक्की हो गई",doneS:"स्कूटर लेने के लिए असली आधार और पैन लेकर अपने हब पर जाएँ।",bid:"बुकिंग ID",again:"दूसरा स्कूटर बुक करें",demo:"पायलट वर्ज़न। अभी ऑनलाइन भुगतान नहीं है। हब पर असली आधार और पैन लाएँ।",
 e_aad:"सही 12 अंकों का आधार नंबर डालें।",e_pan:"सही पैन डालें, जैसे ABCDE1234F।",e_file:"आधार और पैन दोनों की फोटो अपलोड करें।",e_c:"आगे बढ़ने के लिए सहमति पर टिक करें।",rs:"₹"}};
-let CITIES={},HUB={};const _x={Delhi:["Laxmi Nagar Hub","Dwarka Hub"],Jaipur:["Malviya Nagar Hub","Mansarovar Hub"],Lucknow:["Gomti Nagar Hub","Alambagh Hub"],Patna:["Boring Road Hub","Kankarbagh Hub"],Indore:["Vijay Nagar Hub","Palasia Hub"]};
+let CITIES={},HUB={},HINFO={};const _x={Delhi:["Laxmi Nagar Hub","Dwarka Hub"],Jaipur:["Malviya Nagar Hub","Mansarovar Hub"],Lucknow:["Gomti Nagar Hub","Alambagh Hub"],Patna:["Boring Road Hub","Kankarbagh Hub"],Indore:["Vijay Nagar Hub","Palasia Hub"]};
 let M=[];const _m=[{id:"s1",n:"Volt S1",price:33000,rent:950,dep:2000,rg:80},{id:"s1r",n:"Volt S1",tag:1,price:27500,rent:800,dep:1500,rg:70},{id:"mx",n:"Volt Max",price:48000,rent:1300,dep:3000,rg:110}];
-Object.assign(T.en,{st0:"City",st1:"Scooter",st2:"Account",st3:"Confirm",eb:"Electric scooters",hero:"Ride electric. Pay easy.",herosub:"Own on simple EMI or rent weekly. Pick up from a hub near you.",p1:"EMI or rent",p2:"Pickup at hub",p3:"KYC at hub",agree:"By creating an account you agree to our",tl:"Terms",and:"and",pl:"Privacy Policy",name:"Full name",phone:"Mobile number",email:"Email",pw:"Password (min 6)",signup:"Create account",signin:"I already have an account",tosignup:"New here? Create account",e_name:"Enter your name.",e_phone:"Enter a 10-digit mobile number.",e_mail:"Enter a valid email.",e_pw:"Password needs at least 6 characters.",chkmail:"Account created. Check your email to confirm, then sign in.",wait:"Please wait…",fail:"Something went wrong. Try again.",loadfail:"Could not load data. Check your internet."});
-Object.assign(T.hi,{st0:"शहर",st1:"स्कूटर",st2:"अकाउंट",st3:"बुकिंग",eb:"इलेक्ट्रिक स्कूटर",hero:"इलेक्ट्रिक चलाइए, आसानी से चुकाइए।",herosub:"आसान किस्तों पर लें या हफ्ते के किराये पर। नज़दीकी हब से पिकअप करें।",p1:"EMI या किराया",p2:"हब से पिकअप",p3:"KYC हब पर",agree:"अकाउंट बनाकर आप हमारे",tl:"नियम व शर्तें",and:"और",pl:"प्राइवेसी पॉलिसी",name:"पूरा नाम",phone:"मोबाइल नंबर",email:"ईमेल",pw:"पासवर्ड (कम से कम 6)",signup:"अकाउंट बनाएँ",signin:"मेरा अकाउंट पहले से है",tosignup:"नए हैं? अकाउंट बनाएँ",e_name:"अपना नाम डालें।",e_phone:"10 अंकों का मोबाइल नंबर डालें।",e_mail:"सही ईमेल डालें।",e_pw:"पासवर्ड कम से कम 6 अक्षर का हो।",chkmail:"अकाउंट बन गया। ईमेल से कन्फर्म करें, फिर साइन इन करें।",wait:"कृपया रुकें…",fail:"कुछ गड़बड़ हुई। फिर कोशिश करें।",loadfail:"डेटा नहीं मिला। इंटरनेट जाँचें।"});
+Object.assign(T.en,{mb:"My bookings",mytitle:"My bookings",nobk:"No bookings yet.",cancelbk:"Cancel booking",sure:"Cancel this booking?",yescx:"Yes, cancel",nocx:"No, keep it",signout:"Sign out",back2:"Book a scooter",signinbtn:"Sign in",addr:"Address",hphone:"Hub phone",map:"Map",openmap:"Open in Maps",st_pending:"Pending",st_confirmed:"Confirmed",st_delivered:"Delivered",st_cancelled:"Cancelled",cxdone:"Booking cancelled.",st0:"City",st1:"Scooter",st2:"Account",st3:"Confirm",eb:"Electric scooters",hero:"Ride electric. Pay easy.",herosub:"Own on simple EMI or rent weekly. Pick up from a hub near you.",p1:"EMI or rent",p2:"Pickup at hub",p3:"KYC at hub",agree:"By creating an account you agree to our",tl:"Terms",and:"and",pl:"Privacy Policy",name:"Full name",phone:"Mobile number",email:"Email",pw:"Password (min 6)",signup:"Create account",signin:"I already have an account",tosignup:"New here? Create account",e_name:"Enter your name.",e_phone:"Enter a 10-digit mobile number.",e_mail:"Enter a valid email.",e_pw:"Password needs at least 6 characters.",chkmail:"Account created. Check your email to confirm, then sign in.",wait:"Please wait…",fail:"Something went wrong. Try again.",loadfail:"Could not load data. Check your internet."});
+Object.assign(T.hi,{mb:"मेरी बुकिंग",mytitle:"मेरी बुकिंग",nobk:"अभी कोई बुकिंग नहीं।",cancelbk:"बुकिंग रद्द करें",sure:"यह बुकिंग रद्द करें?",yescx:"हाँ, रद्द करें",nocx:"नहीं, रहने दें",signout:"साइन आउट",back2:"स्कूटर बुक करें",signinbtn:"साइन इन",addr:"पता",hphone:"हब फोन",map:"नक्शा",openmap:"मैप में खोलें",st_pending:"लंबित",st_confirmed:"पक्की",st_delivered:"सौंप दी गई",st_cancelled:"रद्द",cxdone:"बुकिंग रद्द हो गई।",st0:"शहर",st1:"स्कूटर",st2:"अकाउंट",st3:"बुकिंग",eb:"इलेक्ट्रिक स्कूटर",hero:"इलेक्ट्रिक चलाइए, आसानी से चुकाइए।",herosub:"आसान किस्तों पर लें या हफ्ते के किराये पर। नज़दीकी हब से पिकअप करें।",p1:"EMI या किराया",p2:"हब से पिकअप",p3:"KYC हब पर",agree:"अकाउंट बनाकर आप हमारे",tl:"नियम व शर्तें",and:"और",pl:"प्राइवेसी पॉलिसी",name:"पूरा नाम",phone:"मोबाइल नंबर",email:"ईमेल",pw:"पासवर्ड (कम से कम 6)",signup:"अकाउंट बनाएँ",signin:"मेरा अकाउंट पहले से है",tosignup:"नए हैं? अकाउंट बनाएँ",e_name:"अपना नाम डालें।",e_phone:"10 अंकों का मोबाइल नंबर डालें।",e_mail:"सही ईमेल डालें।",e_pw:"पासवर्ड कम से कम 6 अक्षर का हो।",chkmail:"अकाउंट बन गया। ईमेल से कन्फर्म करें, फिर साइन इन करें।",wait:"कृपया रुकें…",fail:"कुछ गड़बड़ हुई। फिर कोशिश करें।",loadfail:"डेटा नहीं मिला। इंटरनेट जाँचें।"});
 const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
 const S={mode:"up",name:"",phone:"",email:"",pw:"",busy:false,lang:"en",step:0,city:"",hub:"",type:"",model:"",pay:"monthly",down:0,tenure:9,aad:"",pan:"",f1:"",f2:"",ok:false,method:"upi",err:"",id:""};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -145,10 +148,10 @@ async function next(){
  go(S.step+1)}
 async function load(){
  try{
-  const [h,m]=await Promise.all([SB.from("hubs").select("id,city,name").eq("active",true).order("city"),SB.from("scooter_models").select("*").eq("active",true).order("price")]);
+  const [h,m]=await Promise.all([SB.from("hubs").select("id,city,name,address,phone,maps_url").eq("active",true).order("city"),SB.from("scooter_models").select("*").eq("active",true).order("price")]);
   if(h.error||m.error)throw 1;
-  CITIES={};HUB={};h.data.forEach(x=>{(CITIES[x.city]=CITIES[x.city]||[]).push(x.name);HUB[x.city+"|"+x.name]=x.id});
-  M=m.data.map(x=>({id:x.id,n:x.name,tag:x.is_refurbished,price:x.price,rent:x.weekly_rent,dep:x.deposit,rg:x.range_km}));
+  CITIES={};HUB={};h.data.forEach(x=>{(CITIES[x.city]=CITIES[x.city]||[]).push(x.name);HUB[x.city+"|"+x.name]=x.id;HINFO[x.city+"|"+x.name]=x});
+  M=m.data.map(x=>({id:x.id,n:x.name,tag:x.is_refurbished,price:x.price,rent:x.weekly_rent,dep:x.deposit,rg:x.range_km,img:x.image_url||""}));
  }catch(x){S.err=t("loadfail")}
  render()}
 function fail(k){S.err=t(k);render();return}
@@ -164,7 +167,7 @@ function viewBody(){
  <button class="card ${S.type==="own"?"sel":""}" onclick="set('type','own')"><div class="row"><b>${t("own")}</b></div><div class="mut">${t("ownd")}</div></button>
  <button class="card ${S.type==="rent"?"sel":""}" onclick="set('type','rent')"><div class="row"><b>${t("rent")}</b></div><div class="mut">${t("rentd")}</div></button>`;
  if(S.step===1)return `<h1>${t("s1")}</h1><p class="sub">${t("s1s")}</p>
- ${M.map((x,i)=>`<button class="card mc ${S.model===x.id?"sel":""}" onclick="set('model','${x.id}')"><span class="th f${i%3}"></span><span class="bd"><b>${esc(x.n)}${x.tag?`<span class="tag">${t("refurb")}</span>`:""}</b><span class="mut">${t("range")} ${x.rg} km</span><span class="price">${S.type==="own"?R(x.price):R(x.rent)+t("wk")}</span></span><span class="tick">✓</span></button>`).join("")}
+ ${M.map((x,i)=>`<button class="card mc ${S.model===x.id?"sel":""}" onclick="set('model','${x.id}')"><span class="th ${x.img?"real":"f"+(i%3)}" ${x.img?`style="background-image:url('${esc(x.img)}')"`:""}></span><span class="bd"><b>${esc(x.n)}${x.tag?`<span class="tag">${t("refurb")}</span>`:""}</b><span class="mut">${t("range")} ${x.rg} km</span><span class="price">${S.type==="own"?R(x.price):R(x.rent)+t("wk")}</span></span><span class="tick">✓</span></button>`).join("")}
  ${m?(S.type==="own"?`<div class="panel"><div class="lbl">${t("ways")}</div><div class="chips"><button class="chip ${S.pay==="full"?"sel":""}" onclick="set('pay','full')">${t("full")}</button><button class="chip ${S.pay==="monthly"?"sel":""}" onclick="set('pay','monthly')">${t("monthly")}</button></div>
  ${S.pay==="monthly"?`<div class="lbl">${t("down")}</div><div class="chips">${downs(m).map(d=>`<button class="chip ${S.down===d?"sel":""}" onclick="set('down',${d})">${R(d)}</button>`).join("")}</div>
  <div class="lbl">${t("tenure")}</div><div class="chips">${[6,9,12].map(n=>`<button class="chip ${S.tenure===n?"sel":""}" onclick="set('tenure',${n})">${n} ${t("months")}</button>`).join("")}</div>
@@ -183,19 +186,58 @@ function viewBody(){
  <div class="big"><div class="mut">${t("due")}</div><p class="num">${R(up())}</p></div></div>
  <div class="lbl">${t("how")}</div><div class="chips"><button class="chip ${S.method==="upi"?"sel":""}" onclick="set('method','upi')">${t("upi")}</button><button class="chip ${S.method==="hub"?"sel":""}" onclick="set('method','hub')">${t("athub")}</button></div>`;
  return `<div class="done"><div class="ok" aria-hidden="true">✓</div><h1>${t("done")}</h1><p class="sub">${t("doneS")}</p><div class="mut">${t("bid")}</div><div class="id">${S.id}</div>
- <div class="panel" style="text-align:left"><table class="sum"><tr><td>${t("r_hub")}</td><td>${S.hub}, ${S.city}</td></tr><tr><td>${t("r_veh")}</td><td>${m.n}</td></tr><tr><td>${t("due")}</td><td>${R(up())}</td></tr></table></div>
+ <div class="panel" style="text-align:left"><table class="sum"><tr><td>${t("r_hub")}</td><td>${S.hub}, ${S.city}</td></tr>${(()=>{const h=HINFO[S.city+"|"+S.hub]||{};return (h.address?`<tr><td>${t("addr")}</td><td>${esc(h.address)}</td></tr>`:"")+(h.phone?`<tr><td>${t("hphone")}</td><td><a href="tel:${esc(h.phone)}">${esc(h.phone)}</a></td></tr>`:"")+(/^https:\/\//.test(h.maps_url||"")?`<tr><td>${t("map")}</td><td><a href="${esc(h.maps_url)}" target="_blank" rel="noopener">${t("openmap")}</a></td></tr>`:"")})()}<tr><td>${t("r_veh")}</td><td>${m.n}</td></tr><tr><td>${t("due")}</td><td>${R(up())}</td></tr></table></div>
  <p class="note">${t("demo")}</p></div>`;
 }
 function render(){
+ if(S.my){return renderMy()}
+ $("#bar").style.display="";
  $("#app").innerHTML=view();
  $("#bar").innerHTML=[0,1,2,3].map(i=>`<li class="${i<S.step?"dn":i===S.step?"on":""}"><i>${i<S.step?"✓":i+1}</i>${t("st"+i)}</li>`).join("");$("#bar").style.display=S.step>3?"none":"flex";
  const last=S.step===4,lbl=S.step===3?t("book"):last?t("again"):t("next");
  $("#foot").firstElementChild.innerHTML=(S.step>0&&!last?`<button class="back" onclick="go(S.step-1)" aria-label="Back">←</button>`:"")+`<button class="cta" ${ready()&&!S.busy?"":"disabled"} onclick="${last?"reset()":"next()"}">${lbl}</button>`;
- document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";
+ document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";$("#mb").textContent=t("mb");
 }
 function reset(){Object.assign(S,{step:0,city:"",hub:"",type:"",model:"",err:""});render();window.scrollTo(0,0)}
 const $=s=>document.querySelector(s);
+async function openMy(){S.my=true;S.err="";S.cx="";S.mylist=null;const g=await SB.auth.getSession();S.user=g.data.session?g.data.session.user:null;if(S.user)await loadMy();else renderMy();window.scrollTo(0,0)}
+function closeMy(){S.my=false;S.cx="";render();window.scrollTo(0,0)}
+async function loadMy(){
+ const r=await SB.from("bookings").select("id,booking_code,status,plan_type,pay_mode,down_payment,tenure_months,monthly_emi,upfront_amount,created_at,hubs(city,name,address,phone,maps_url),scooter_models(name,is_refurbished)").order("created_at",{ascending:false});
+ if(r.error){S.err=r.error.message;S.mylist=[]}else{S.mylist=r.data}
+ renderMy()}
+async function myLogin(){
+ const e=(S.email||"").trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e)||(S.pw||"").length<6){S.err=t("e_mail");return renderMy()}
+ S.busy=true;S.err=t("wait");renderMy();
+ const r=await SB.auth.signInWithPassword({email:e,password:S.pw});S.busy=false;
+ if(r.error){S.err=r.error.message;return renderMy()}
+ S.user=r.data.user;S.err="";await loadMy()}
+async function mySignOut(){await SB.auth.signOut();S.user=null;S.mylist=null;S.pw="";renderMy()}
+function askCancel(id){S.cx=id;renderMy()}
+async function doCancel(id){
+ const r=await SB.from("bookings").update({status:"cancelled"}).eq("id",id);
+ S.cx="";if(r.error){S.err=r.error.message}else{S.err="";S.note=t("cxdone")}await loadMy()}
+function myView(){
+ if(!S.user)return `<h1>${t("mytitle")}</h1><p class="sub">${t("s2s").split(".")[0]}.</p>
+ <label for="em">${t("email")}</label><input id="em" type="text" inputmode="email" autocapitalize="none" autocomplete="email" value="${esc(S.email||"")}" oninput="S.email=this.value">
+ <label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="current-password" value="${esc(S.pw||"")}" oninput="S.pw=this.value">
+ ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<p style="margin-top:14px"><button class="cta" style="width:100%" ${S.busy?"disabled":""} onclick="myLogin()">${t("signinbtn")}</button></p>`;
+ const L=S.mylist||[];
+ return `<div style="display:flex;justify-content:space-between;align-items:center"><h1>${t("mytitle")}</h1><button class="btn2" onclick="mySignOut()">${t("signout")}</button></div>
+ ${S.note?`<p class="m" style="color:var(--brand);font-weight:600">${esc(S.note)}</p>`:""}${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}
+ ${L.length?L.map(b=>{const h=b.hubs||{},m=b.scooter_models||{};return `<div class="card" style="cursor:default"><div class="row"><b>${esc(b.booking_code)}</b><span class="pill ${esc(b.status)}">${t("st_"+b.status)}</span></div>
+ <div style="margin-top:4px">${esc(m.name||"")}${m.is_refurbished?" ("+t("refurb")+")":""}</div>
+ <div class="mut">${esc(h.name||"")}${h.city?", "+esc(h.city):""}</div>
+ <div class="mut">${b.plan_type==="own"?(b.pay_mode==="full"?t("full"):t("monthly")+" · "+esc(b.tenure_months)+" "+t("months")+" · "+R(b.monthly_emi)+t("mo")):t("rent")} · ${t("due")} ${R(b.upfront_amount)}</div>
+ <div class="mut">${esc(new Date(b.created_at).toLocaleDateString("en-IN"))}</div>
+ ${(b.status==="pending"||b.status==="confirmed")?(S.cx===b.id?`<div class="cx"><b>${t("sure")}</b><div class="acts"><button class="btn2" onclick="doCancel('${esc(b.id)}')">${t("yescx")}</button><button class="btn2" onclick="askCancel('')">${t("nocx")}</button></div></div>`:`<p style="margin:10px 0 0"><button class="btn2" onclick="askCancel('${esc(b.id)}')">${t("cancelbk")}</button></p>`):""}</div>`}).join(""):`<p class="mut">${S.mylist===null?t("wait"):t("nobk")}</p>`}`;
+}
+function renderMy(){
+ $("#app").innerHTML=myView();$("#bar").style.display="none";
+ $("#foot").firstElementChild.innerHTML=`<button class="cta" onclick="closeMy()">${t("back2")}</button>`;
+ document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";$("#mb").textContent=t("mb")}
 document.getElementById("lang").onclick=()=>{S.lang=S.lang==="en"?"hi":"en";render()};
+document.getElementById("mb").onclick=openMy;
 render();load();
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
