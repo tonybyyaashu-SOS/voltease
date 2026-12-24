@@ -5,26 +5,32 @@
 <title>VoltEase – Electric scooters on EMI or rent</title>
 <meta name="claude:search" content="VoltEase is a mobile booking app for electric scooters in India. A rider picks a city and hub, chooses to own on monthly EMI or rent weekly, selects a scooter, completes Aadhaar and PAN KYC, and confirms the booking. Similar to EV rental and instalment apps. Demo with sample prices.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#140B0C">
+<meta name="theme-color" content="#04181D">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://exnmmufuyqnimmsvqffx.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="intro.jpg">
+<link rel="preload" as="image" href="hero.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
-:root{--bg:#F6F3F2;--card:#fff;--ink:#1A1214;--mut:#6B5E60;--line:#E9E1E0;--brand:#C8102E;--bi:#fff;--soft:#FDECEE;--amb:#F2A900;--err:#B42318;--sh:0 1px 2px rgba(26,18,20,.06),0 6px 18px rgba(26,18,20,.06);box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F0A0B;--card:#1B1315;--ink:#F7EEEE;--mut:#B7A5A7;--line:#342427;--brand:#FF4D57;--bi:#1A0405;--soft:#2B1619;--err:#FF8A80;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35)}}
-:root[data-theme="dark"]{--bg:#0F0A0B;--card:#1B1315;--ink:#F7EEEE;--mut:#B7A5A7;--line:#342427;--brand:#FF4D57;--bi:#1A0405;--soft:#2B1619;--err:#FF8A80;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35)}
+:root{--bg:#F1F8F8;--card:#fff;--ink:#0B2A31;--mut:#4F7077;--line:#D3E7EA;--brand:#0A8794;--bi:#fff;--soft:#E2F5F6;--amb:#F2A900;--err:#B42318;--sh:0 1px 2px rgba(11,42,49,.07),0 6px 18px rgba(11,42,49,.07);box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#031418;--card:#0A262C;--ink:#E8F6F7;--mut:#8DB3B9;--line:#174249;--brand:#33E1D1;--bi:#02171B;--soft:#0D3A40;--err:#FF8A80;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#031418;--card:#0A262C;--ink:#E8F6F7;--mut:#8DB3B9;--line:#174249;--brand:#33E1D1;--bi:#02171B;--soft:#0D3A40;--err:#FF8A80;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35)}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Hind,"Noto Sans Devanagari",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 h1,h2,.num,.brand,.price,b{font-family:Sora,Hind,system-ui,sans-serif}
-.hdr{background:#140B0C;color:#fff;padding:env(safe-area-inset-top,0px) 18px 0}
+.hdr{background:#04181D;color:#fff;padding:env(safe-area-inset-top,0px) 18px 0}
 .hdr .in{max-width:480px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between}
 .brand{font-weight:700;font-size:19px;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
 .brand img{width:34px;height:34px;border-radius:10px;display:block;object-fit:cover}
-.brand span em{font-style:normal;color:#FF4D57}
+.brand span em{font-style:normal;color:#FFC93C}
 .lang{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:20px;padding:6px 14px;font:600 14px Hind,sans-serif;cursor:pointer}
 .wrap{max-width:480px;margin:0 auto;padding:18px 18px calc(130px + env(safe-area-inset-bottom,0px))}
 .steps{list-style:none;margin:0 0 22px;padding:0;display:flex;justify-content:space-between;position:relative}
@@ -35,10 +41,10 @@ h1,h2,.num,.brand,.price,b{font-family:Sora,Hind,system-ui,sans-serif}
 .steps li.dn i{background:var(--brand);border-color:var(--brand);color:var(--bi)}
 h1{font-size:25px;line-height:1.2;letter-spacing:-.3px;margin:0 0 6px}
 .sub{color:var(--mut);margin:0 0 18px}
-.hero{border-radius:22px;padding:26px 20px;min-height:190px;color:#fff;display:flex;align-items:flex-end;margin:0 0 18px;background:linear-gradient(90deg,rgba(15,8,9,.94) 38%,rgba(15,8,9,.2)),url(hero.jpg) 74% 50%/cover #140B0C;box-shadow:var(--sh)}
-.hero .e{font:600 11px Sora,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#FF8088;margin:0 0 6px}
+.hero{border-radius:22px;padding:26px 20px;min-height:190px;color:#fff;display:flex;align-items:flex-end;margin:0 0 18px;background:linear-gradient(90deg,rgba(3,20,25,.94) 38%,rgba(3,20,25,.2)),url(hero.jpg) 74% 50%/cover #04181D;box-shadow:var(--sh)}
+.hero .e{font:600 11px Sora,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#FFC93C;margin:0 0 6px}
 .hero .hh{font:700 25px/1.15 Sora,Hind,sans-serif;margin:0 0 8px;max-width:210px}
-.hero p{margin:0;font-size:14px;max-width:210px;color:#E9DCDD}
+.hero p{margin:0;font-size:14px;max-width:210px;color:#D8EEF0}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}.pills span{font-size:12.5px;font-weight:600;background:var(--soft);color:var(--brand);border-radius:20px;padding:5px 12px}
 label,.lbl{display:block;font-weight:600;font-size:14px;margin:18px 0 8px}
 select,input[type=text],input[type=tel],input[type=password]{width:100%;font:500 17px Hind,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh)}
@@ -54,7 +60,7 @@ select:focus,input:focus,button:focus-visible,.card:focus-visible{outline:3px so
 .price{font-weight:700;font-size:18px;color:var(--brand)}
 .tag{display:inline-block;background:var(--amb);color:#2B1D00;font:600 11px Hind,sans-serif;border-radius:8px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .mc{display:flex;gap:14px;align-items:center;padding:12px}
-.th{flex:none;width:112px;height:96px;border-radius:14px;background:url(thumb.png) center/cover no-repeat #140B0C}
+.th{flex:none;width:112px;height:96px;border-radius:14px;background:url(thumb.png) center/cover no-repeat #04181D}
 .f1{filter:grayscale(.9) brightness(1.15)}.f2{filter:hue-rotate(205deg)}
 .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--bi);font-size:13px;display:none;place-items:center}
@@ -69,11 +75,11 @@ select:focus,input:focus,button:focus-visible,.card:focus-visible{outline:3px so
 .btn2{border:1.5px solid var(--brand);color:var(--brand);background:transparent;border-radius:10px;padding:8px 14px;font:600 14px Hind,sans-serif;cursor:pointer}
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
 .foot div{max-width:480px;margin:0 auto;display:flex;gap:10px}
-.cta{flex:1;border:0;border-radius:16px;background:linear-gradient(135deg,#E0213B,#B00C27);color:#fff;font:700 17px Sora,Hind,sans-serif;padding:16px;cursor:pointer;box-shadow:0 8px 18px rgba(200,16,46,.35)}
+.cta{flex:1;border:0;border-radius:16px;background:linear-gradient(135deg,#12B6C5,#087887);color:#fff;font:700 17px Sora,Hind,sans-serif;padding:16px;cursor:pointer;box-shadow:0 8px 18px rgba(10,135,148,.35)}
 .cta:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .back{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;width:56px;font-size:20px;cursor:pointer}
 .done{text-align:center;padding-top:20px}
-.ok{width:72px;height:72px;border-radius:50%;background:var(--brand);color:var(--bi);display:grid;place-items:center;margin:0 auto 16px;font-size:36px;box-shadow:0 10px 24px rgba(200,16,46,.35)}
+.ok{width:72px;height:72px;border-radius:50%;background:var(--brand);color:var(--bi);display:grid;place-items:center;margin:0 auto 16px;font-size:36px;box-shadow:0 10px 24px rgba(10,135,148,.35)}
 .id{font-family:Sora,sans-serif;font-weight:700;font-size:22px;letter-spacing:1.5px;background:var(--soft);color:var(--brand);border-radius:12px;padding:10px;margin:14px 0}
 .note{font-size:13px;color:var(--mut);margin-top:22px}
 a{color:var(--brand)}
@@ -106,9 +112,21 @@ a{color:var(--brand)}
  .foot div{max-width:580px}
  .card:hover,.chip:hover{border-color:var(--brand)}
 }
+#intro{position:fixed;inset:0;z-index:200;background:#03181D;transition:opacity .45s ease}
+#intro img{width:100%;height:100%;object-fit:cover;display:block}
+#intro.out{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#intro{transition:none}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><img src="intro.jpg" alt=""></div>
+<script>
+(function(){var d=document.getElementById("intro");
+try{if(sessionStorage.getItem("ve_intro")||localStorage.getItem("ve_flow")||location.hash.indexOf("access_token")>-1||/[?&]code=/.test(location.search)){d.parentNode.removeChild(d);window.hideIntro=function(){};return}sessionStorage.setItem("ve_intro","1")}catch(e){}
+window.__introT=Date.now();
+window.hideIntro=function(){var el=document.getElementById("intro");if(!el)return;el.className="out";setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},500)};
+d.onclick=window.hideIntro;setTimeout(window.hideIntro,3800)})();
+</script>
 <header class="hdr"><div class="in"><div class="brand"><img src="icon-192.png" alt="" onerror="this.style.display='none'"><span>Volt<em>Ease</em></span></div><div style="display:flex;gap:8px"><button class="lang" id="hp" aria-label="Help" style="padding:6px 10px;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></button><button class="lang" id="mb">My bookings</button><button class="lang" id="lang" aria-label="Language">हिं</button></div></div></header>
 <div class="wrap">
   <ol class="steps" id="bar"></ol>
@@ -117,7 +135,7 @@ a{color:var(--brand)}
 <div id="sheet" hidden><div class="bk" onclick="closeHelp()"></div><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="gr"></div><div id="shB"></div></div></div>
 <div class="foot" id="foot"><div></div></div>
 <script>
-window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="padding:18px"><b>VoltEase could not start.</b><p style="color:#6B5E60">'+String(e.message||"Error").replace(/[<>&]/g,"")+'</p><p>Please refresh. If it keeps happening, try another network (Wi-Fi or mobile data) and tell us.</p><button class="cta" style="width:100%" onclick="location.reload()">Reload</button></div>'}});
+window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="padding:18px"><b>VoltEase could not start.</b><p style="color:#4F7077">'+String(e.message||"Error").replace(/[<>&]/g,"")+'</p><p>Please refresh. If it keeps happening, try another network (Wi-Fi or mobile data) and tell us.</p><button class="cta" style="width:100%" onclick="location.reload()">Reload</button></div>'}});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
@@ -152,7 +170,14 @@ const emi=(m,d,n)=>Math.round((m.price-d)*(1+rate()/100*n/12)/n/10)*10;
 const scoot='<svg class="scoot" width="120" height="56" viewBox="0 0 120 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="42" r="9"/><circle cx="98" cy="42" r="9"/><path d="M22 42h14l8-12h30l12 12M82 30l-6-18h-8M44 30c0-6 4-8 8-8h22"/><path d="M50 22h20" stroke-width="5"/></svg>';
 const up=()=>S.type==="own"?(S.pay==="full"?mod().price:S.down):mod().dep+mod().rent;
 function planLabel(){const m=mod();return S.type==="own"?(S.pay==="full"?t("full"):t("monthly")+" · "+S.tenure+" "+t("months")+" · "+R(emi(m,S.down,S.tenure))+t("mo")):t("rent")+" · "+R(m.rent)+t("wk")}
-function go(n){S.step=n;S.err="";S.note="";render();window.scrollTo(0,0)}
+let HD=0;
+function go(n,replace){S.step=n;S.err="";S.note="";
+ try{if(replace){history.replaceState({s:n,d:HD},"")}else{HD++;history.pushState({s:n,d:HD},"")}}catch(x){}
+ render();window.scrollTo(0,0)}
+function goBack(){if(HD>0){history.back()}else{S.step=Math.max(0,S.step-1);S.err="";S.note="";try{history.replaceState({s:S.step,d:0},"")}catch(x){}render();window.scrollTo(0,0)}}
+window.addEventListener("popstate",function(e){
+ var sh=document.getElementById("sheet");if(sh&&!sh.hidden){sh.hidden=true;return}
+ var st=e.state||{s:0,d:0};HD=st.d||0;S.step=st.s||0;S.my=!!st.my;S.err="";S.note="";S.cx="";S.del=0;S.rec=false;render();window.scrollTo(0,0)});
 function set(k,v,r=true){S[k]=v;if(k==="city")S.hub="";if(k==="model"){const m=mod();S.down=downs(m)[0];if(!tenures().includes(S.tenure))S.tenure=tenures()[0]}if(r)render()}
 async function next(){
  if(S.busy)return;
@@ -185,23 +210,36 @@ async function next(){
   try{const r=await SB.from("bookings").insert(row);S.busy=false;if(r.error){S.err=r.error.message;render();return}S.id=id}
   catch(x){S.busy=false;return fail("fail")}
  }
- go(S.step+1)}
+ go(S.step+1,S.step===3)}
+function applyData(h,m,st){
+ CITIES={};HUB={};HINFO={};
+ h.forEach(x=>{(CITIES[x.city]=CITIES[x.city]||[]).push(x.name);HUB[x.city+"|"+x.name]=x.id;HINFO[x.city+"|"+x.name]=x});
+ M=m.map(x=>({id:x.id,n:x.name,tag:x.is_refurbished,price:x.price,rent:x.weekly_rent,dep:x.deposit,rg:x.range_km,img:x.image_url||""}));
+ SET={};st.forEach(r=>{SET[r.key]=r.value})}
 async function load(){
- try{const st=await SB.from("app_settings").select("key,value");if(!st.error)st.data.forEach(r=>{SET[r.key]=r.value})}catch(x){}
- try{
-  const [h,m]=await Promise.all([SB.from("hubs").select("id,city,name,address,phone,maps_url").eq("active",true).order("city"),SB.from("scooter_models").select("*").eq("active",true).order("price")]);
-  if(h.error||m.error)throw 1;
-  CITIES={};HUB={};h.data.forEach(x=>{(CITIES[x.city]=CITIES[x.city]||[]).push(x.name);HUB[x.city+"|"+x.name]=x.id;HINFO[x.city+"|"+x.name]=x});
-  M=m.data.map(x=>({id:x.id,n:x.name,tag:x.is_refurbished,price:x.price,rent:x.weekly_rent,dep:x.deposit,rg:x.range_km,img:x.image_url||""}));
- }catch(x){S.err=t("loadfail")}
+ let have=false;
+ try{const c=JSON.parse(localStorage.getItem("ve_cache")||"null");if(c&&Date.now()-c.t<6048e5&&c.h&&c.m){applyData(c.h,c.m,c.s||[]);have=true;render()}}catch(x){}
+ const q=p=>Promise.resolve(p).then(r=>r,e=>({error:e,data:null}));
+ const [st,h,m,g]=await Promise.all([
+  q(SB.from("app_settings").select("key,value")),
+  q(SB.from("hubs").select("id,city,name,address,phone,maps_url").eq("active",true).order("city")),
+  q(SB.from("scooter_models").select("*").eq("active",true).order("price")),
+  q(SB.auth.getSession())]);
+ if(!h.error&&!m.error&&h.data&&m.data){
+  const sd=(!st.error&&st.data)?st.data:[];
+  applyData(h.data,m.data,sd);
+  try{localStorage.setItem("ve_cache",JSON.stringify({t:Date.now(),h:h.data,m:m.data,s:sd}))}catch(x){}
+  S.err=S.err===t("loadfail")?"":S.err;
+ }else if(!have){S.err=t("loadfail")}
  let resumeMy=false;
  try{
-  const g=await SB.auth.getSession();
   const raw=localStorage.getItem("ve_flow");
-  if(raw){localStorage.removeItem("ve_flow");const f=JSON.parse(raw);if(f&&Date.now()-f.t<1800000&&g.data.session){Object.assign(S,f.s);resumeMy=!!f.my}}
-  if(g.data.session){S.user=g.data.session.user;prefill(S.user)}
+  if(raw){localStorage.removeItem("ve_flow");const f=JSON.parse(raw);if(f&&Date.now()-f.t<1800000&&g.data&&g.data.session){Object.assign(S,f.s);resumeMy=!!f.my}}
+  if(g.data&&g.data.session){S.user=g.data.session.user;prefill(S.user)}
  }catch(x){}
- render();if(resumeMy)openMy()}
+ try{history.replaceState({s:S.step,d:0,my:false},"")}catch(x){}
+ render();if(resumeMy)openMy();
+ setTimeout(function(){window.hideIntro&&window.hideIntro()},Math.max(0,1500-(Date.now()-(window.__introT||0))))}
 function fail(k){S.err=t(k);render();return}
 function ready(){if(S.step===0)return S.city&&S.hub&&S.type;if(S.step===1)return !!S.model;return true}
 function view(){
@@ -245,10 +283,10 @@ function render(){
  $("#app").innerHTML=view();$("#app").dataset.s=S.step;
  $("#bar").innerHTML=[0,1,2,3].map(i=>`<li class="${i<S.step?"dn":i===S.step?"on":""}"><i>${i<S.step?"✓":i+1}</i>${t("st"+i)}</li>`).join("");$("#bar").style.display=S.step>3?"none":"flex";
  const last=S.step===4,lbl=S.step===3?t("book"):last?t("again"):t("next");
- $("#foot").firstElementChild.innerHTML=(S.step>0&&!last?`<button class="back" onclick="go(S.step-1)" aria-label="Back">←</button>`:"")+`<button class="cta" ${ready()&&!S.busy?"":"disabled"} onclick="${last?"reset()":"next()"}">${lbl}</button>`;
+ $("#foot").firstElementChild.innerHTML=(S.step>0&&!last?`<button class="back" onclick="goBack()" aria-label="Back">←</button>`:"")+`<button class="cta" ${ready()&&!S.busy?"":"disabled"} onclick="${last?"reset()":"next()"}">${lbl}</button>`;
  document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";$("#mb").textContent=t("mb");
 }
-function reset(){Object.assign(S,{step:0,city:"",hub:"",type:"",model:"",err:""});render();window.scrollTo(0,0)}
+function reset(){Object.assign(S,{step:0,city:"",hub:"",type:"",model:"",err:""});var k=HD;HD=0;render();window.scrollTo(0,0);if(k>0){try{history.go(-k)}catch(x){}}}
 const $=s=>document.querySelector(s);
 const digits=v=>String(v||"").replace(/\D/g,"");
 const waNum=v=>{const d=digits(v);return d.length===10?"91"+d:d};
@@ -259,8 +297,8 @@ function openHelp(){
   +`<a class="hl" href="download.html"><i>⬇</i><span>${t("getapp")}<small>${t("getapps")}</small></span></a>`
   +(/^\S+@\S+\.\S+$/.test(em)?`<a class="hl" href="mailto:${esc(em)}"><i>✉</i><span>${t("mailus")}<small>${esc(em)}</small></span></a>`:"");
  $("#shB").innerHTML=`<h1 id="shT" style="font-size:21px">${t("helpT")}</h1><p class="sub" style="margin-bottom:14px">${t("helpS")}</p>${rows||`<p class="mut">${t("nohelp")}</p>`}${hr?`<p class="mut" style="margin:4px 0 12px">${esc(hr)}</p>`:""}<button class="btn2" style="width:100%;padding:12px" onclick="closeHelp()">${t("closeb")}</button>`;
- $("#sheet").hidden=false}
-function closeHelp(){$("#sheet").hidden=true}
+ $("#sheet").hidden=false;try{history.pushState({s:S.step,d:HD,my:!!S.my,sheet:1},"")}catch(x){}}
+function closeHelp(){if(history.state&&history.state.sheet){history.back()}else{$("#sheet").hidden=true}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHelp()});
 const home=()=>location.origin+location.pathname;
 const redraw=()=>{S.rec?renderRec():S.my?renderMy():render()};
@@ -317,8 +355,8 @@ function detView(){return `<h1>${t("s2")}</h1><p class="sub">${t("s2d")}</p>
  <label for="ph">${t("phone")}</label><input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="${esc(S.phone)}" oninput="S.phone=this.value">
  <p class="m" style="margin-top:14px;font-size:13px">${t("agree")} <a href="terms.html">${t("tl")}</a> ${t("and")} <a href="privacy.html">${t("pl")}</a>.</p>
  ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}`}
-async function openMy(){S.my=true;S.err="";S.cx="";S.mylist=null;const g=await SB.auth.getSession();S.user=g.data.session?g.data.session.user:null;if(S.user)await loadMy();else renderMy();window.scrollTo(0,0)}
-function closeMy(){S.my=false;S.cx="";render();window.scrollTo(0,0)}
+async function openMy(){try{HD++;history.pushState({s:S.step,d:HD,my:true},"")}catch(x){}S.my=true;S.err="";S.cx="";S.mylist=null;const g=await SB.auth.getSession();S.user=g.data.session?g.data.session.user:null;if(S.user)await loadMy();else renderMy();window.scrollTo(0,0)}
+function closeMy(){if(history.state&&history.state.my){history.back()}else{S.my=false;S.cx="";render();window.scrollTo(0,0)}}
 async function loadMy(){
  const r=await SB.from("bookings").select("id,booking_code,status,plan_type,pay_mode,down_payment,tenure_months,monthly_emi,upfront_amount,created_at,hubs(city,name,address,phone,maps_url),scooter_models(name,is_refurbished)").order("created_at",{ascending:false});
  if(r.error){S.err=r.error.message;S.mylist=[]}else{S.mylist=r.data}
@@ -358,6 +396,7 @@ document.getElementById("lang").onclick=()=>{S.lang=S.lang==="en"?"hi":"en";rend
 document.getElementById("mb").onclick=openMy;
 document.getElementById("hp").onclick=openHelp;
 SB.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){S.rec=true;S.my=false;S.err="";S.note="";renderRec()}});
+try{history.replaceState({s:0,d:0},"")}catch(x){}
 render();load();
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>

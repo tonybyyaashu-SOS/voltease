@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#F6F3F2;--card:#fff;--ink:#1A1214;--mut:#6B5E60;--line:#E9E1E0;--brand:#C8102E;--bi:#fff;--soft:#FDECEE;--err:#B42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#0F0A0B;--card:#1B1315;--ink:#F7EEEE;--mut:#B7A5A7;--line:#342427;--brand:#FF4D57;--bi:#1A0405;--soft:#2B1619;--err:#FF8A80}}
+:root{--bg:#F1F8F8;--card:#fff;--ink:#0B2A31;--mut:#4F7077;--line:#D3E7EA;--brand:#0A8794;--bi:#fff;--soft:#E2F5F6;--err:#B42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#031418;--card:#0A262C;--ink:#E8F6F7;--mut:#8DB3B9;--line:#174249;--brand:#33E1D1;--bi:#02171B;--soft:#0D3A40;--err:#FF8A80}}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 .w{max-width:600px;margin:0 auto;padding:14px 14px 70px}
@@ -211,4 +211,75 @@ async function addHub(){
 const cv=(k,d)=>(cfg[k]!==undefined&&cfg[k]!=="")?cfg[k]:d;
 function vEmi(){
  const rate=parseFloat(cv("emi_rate","12")),ten=cv("emi_tenures","6,9,12").split(",").map(Number),pc=cv("emi_down_percents","20,25").split(",").map(Number);
- const pv=models.filter(m=>m.active).slice(0,3).map(m=>{const d=Math.round(m.price*pc[0]/100/500)*500,n=ten[0];return `<div class="r"><span>${esc(m.name)}${m.is
+ const pv=models.filter(m=>m.active).slice(0,3).map(m=>{const d=Math.round(m.price*pc[0]/100/500)*500,n=ten[0];return `<div class="r"><span>${esc(m.name)}${m.is_refurbished?" (refurb)":""}</span><b>${R(Math.round((m.price-d)*(1+rate/100*n/12)/n/10)*10)}/month</b></div>`}).join("");
+ return `<div class="card"><b>EMI settings</b><p class="m">Used for every new EMI booking. Old bookings keep their saved amounts.</p>
+ <label>Interest per year, % (flat)</label><input id="cf_emi_rate" type="number" step="0.5" min="0" max="60" value="${esc(cv("emi_rate","12"))}">
+ <label>Tenures in months (comma separated)</label><input id="cf_emi_tenures" type="text" value="${esc(cv("emi_tenures","6,9,12"))}" placeholder="6,9,12">
+ <label>Down payment options, % of price (comma separated)</label><input id="cf_emi_down_percents" type="text" value="${esc(cv("emi_down_percents","20,25"))}" placeholder="20,25">
+ <div class="acts"><button onclick="saveEmi()">Save EMI settings</button></div>
+ <p class="m" style="margin-top:10px">Example, with ${esc(pc[0])}% down and ${esc(ten[0])} months:</p>${pv}</div>`;
+}
+async function saveEmi(){
+ const rate=parseFloat($("#cf_emi_rate").value);
+ if(!(rate>=0&&rate<=60))return say("Interest must be between 0 and 60.");
+ const list=(id,lo,hi,max,label)=>{const a=[...new Set($("#"+id).value.split(",").map(x=>x.trim()).filter(Boolean).map(Number))];
+  if(!a.length||a.length>max||a.some(x=>!Number.isFinite(x)||x<lo||x>hi))return null;return a.sort((x,y)=>x-y)};
+ const ten=list("cf_emi_tenures",1,60,6),pc=list("cf_emi_down_percents",5,90,4);
+ if(!ten||ten.some(x=>!Number.isInteger(x)))return say("Tenures: up to 6 whole numbers between 1 and 60, like 6,9,12.");
+ if(!pc)return say("Down payment %: up to 4 numbers between 5 and 90, like 20,25.");
+ const rows2=[{key:"emi_rate",value:String(rate)},{key:"emi_tenures",value:ten.join(",")},{key:"emi_down_percents",value:pc.join(",")}];
+ const r=await SB.from("app_settings").upsert(rows2,{onConflict:"key"});
+ if(r.error)return say(r.error.message);
+ rows2.forEach(x=>{cfg[x.key]=x.value});say("EMI settings saved",true);
+}
+function vApk(){
+ return `<div class="card"><b>Android app download (APK)</b><p class="m">After you upload the APK (for example on GitHub Releases), paste its direct https link here. The download page shows the button automatically. Page: <a href="download.html" target="_blank" rel="noopener">download.html</a></p>
+ <label>APK link (https://...)</label><input id="cf_apk_url" type="text" value="${esc(cfg.apk_url)}" placeholder="https://github.com/.../releases/download/v1.0/voltease.apk">
+ <label>Version</label><input id="cf_apk_version" type="text" maxlength="20" value="${esc(cfg.apk_version)}" placeholder="1.0">
+ <div class="acts"><button onclick="saveApk()">Save</button></div></div>`;
+}
+async function saveApk(){
+ const u=$("#cf_apk_url").value.trim(),v=$("#cf_apk_version").value.trim();
+ if(u&&!/^https:\/\/[^\s]+$/.test(u))return say("The link must start with https://");
+ const rows2=[{key:"apk_url",value:u},{key:"apk_version",value:v}];
+ const r=await SB.from("app_settings").upsert(rows2,{onConflict:"key"});
+ if(r.error)return say(r.error.message);
+ rows2.forEach(x=>{cfg[x.key]=x.value});say("Download link saved",true);
+}
+function vLogin(){
+ return `<div class="card"><b>Login options</b><p class="m">Turn this on only after you finish the Google setup in Supabase (Authentication, Sign In / Providers, Google). Then customers see "Continue with Google" and still add their mobile number.</p>
+ <label style="display:flex;align-items:center;margin:8px 0"><input id="cf_google" type="checkbox" ${cfg.google_login==="on"?"checked":""}>Show "Continue with Google"</label>
+ <div class="acts"><button onclick="saveLogin()">Save</button></div></div>`;
+}
+async function saveLogin(){
+ const v=$("#cf_google").checked?"on":"";
+ const r=await SB.from("app_settings").upsert([{key:"google_login",value:v}],{onConflict:"key"});
+ if(r.error)return say(r.error.message);cfg.google_login=v;say(v?"Google login is now shown to customers":"Google login hidden",true);
+}
+function vSettings(){
+ const f=(k,l,ph,t="text")=>`<label>${l}</label><input id="cf_${k}" type="${t}" maxlength="100" placeholder="${ph}" value="${esc(cfg[k])}">`;
+ return `<div class="card"><b>Help button details</b><p class="m">Customers see these when they tap the phone icon in the app. Leave a field empty to hide it.</p>
+ ${f("support_phone","Call number","10-digit mobile","tel")}${f("support_whatsapp","WhatsApp number","10-digit mobile","tel")}${f("support_email","Support email","help@yourbusiness.com")}${f("support_hours","Timings","Mon-Sat, 9 AM to 7 PM")}
+ <div class="acts"><button onclick="saveCfg()">Save</button></div></div>`;
+}
+async function saveCfg(){
+ const v=k=>$("#cf_"+k).value.trim();
+ const ph=v("support_phone"),wa=v("support_whatsapp"),em=v("support_email");
+ const okNum=x=>!x||/^(\+?91)?[6-9]\d{9}$/.test(x.replace(/[\s-]/g,""));
+ if(!okNum(ph))return say("Call number: enter a valid 10-digit Indian mobile number.");
+ if(!okNum(wa))return say("WhatsApp number: enter a valid 10-digit Indian mobile number.");
+ if(em&&!/^\S+@\S+\.\S+$/.test(em))return say("Enter a valid email.");
+ const rows=["support_phone","support_whatsapp","support_email","support_hours"].map(k=>({key:k,value:v(k)}));
+ const r=await SB.from("app_settings").upsert(rows,{onConflict:"key"});
+ if(r.error)return say(r.error.message);
+ rows.forEach(x=>{cfg[x.key]=x.value});say("Help details saved",true);
+}
+async function reload(t){
+ const [m,h]=await Promise.all([SB.from("scooter_models").select("*").order("price"),SB.from("hubs").select("*").order("city").order("name")]);
+ if(!m.error)models=m.data;if(!h.error)hubs=h.data;say(t,true);
+}
+$("#out").onclick=async()=>{await SB.auth.signOut();login()};
+start();
+</script>
+</body>
+</html>
