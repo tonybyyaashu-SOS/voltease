@@ -6,6 +6,8 @@
 <meta name="claude:search" content="VoltEase is a mobile booking app for electric scooters in India. A rider picks a city and hub, chooses to own on monthly EMI or rent weekly, selects a scooter, completes Aadhaar and PAN KYC, and confirms the booking. Similar to EV rental and instalment apps. Demo with sample prices.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04181D">
+<meta name="description" content="Book an electric scooter on easy EMI or weekly rent.">
+<meta name="apple-mobile-web-app-title" content="VoltEase">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -135,6 +137,7 @@ d.onclick=window.hideIntro;setTimeout(window.hideIntro,3800)})();
 <div id="sheet" hidden><div class="bk" onclick="closeHelp()"></div><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="gr"></div><div id="shB"></div></div></div>
 <div class="foot" id="foot"><div></div></div>
 <script>
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
 window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="padding:18px"><b>VoltEase could not start.</b><p style="color:#4F7077">'+String(e.message||"Error").replace(/[<>&]/g,"")+'</p><p>Please refresh. If it keeps happening, try another network (Wi-Fi or mobile data) and tell us.</p><button class="cta" style="width:100%" onclick="location.reload()">Reload</button></div>'}});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -239,6 +242,10 @@ async function load(){
  }catch(x){}
  try{history.replaceState({s:S.step,d:0,my:false},"")}catch(x){}
  render();if(resumeMy)openMy();
+ /* app shortcuts: ?go=my and ?go=help */
+ const go2=new URLSearchParams(location.search).get("go");
+ if(go2){try{history.replaceState(history.state,"",location.pathname)}catch(x){}
+  window.hideIntro&&window.hideIntro();if(go2==="my"&&!resumeMy)openMy();else if(go2==="help")openHelp()}
  setTimeout(function(){window.hideIntro&&window.hideIntro()},Math.max(0,1500-(Date.now()-(window.__introT||0))))}
 function fail(k){S.err=t(k);render();return}
 function ready(){if(S.step===0)return S.city&&S.hub&&S.type;if(S.step===1)return !!S.model;return true}
@@ -288,13 +295,18 @@ function render(){
 }
 function reset(){Object.assign(S,{step:0,city:"",hub:"",type:"",model:"",err:""});var k=HD;HD=0;render();window.scrollTo(0,0);if(k>0){try{history.go(-k)}catch(x){}}}
 const $=s=>document.querySelector(s);
+let installEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
+window.addEventListener("appinstalled",()=>{installEvt=null});
+async function installApp(){const e=installEvt;if(!e)return;installEvt=null;closeHelp();e.prompt()}
 const digits=v=>String(v||"").replace(/\D/g,"");
 const waNum=v=>{const d=digits(v);return d.length===10?"91"+d:d};
 function openHelp(){
  const ph=digits(SET.support_phone),wa=waNum(SET.support_whatsapp),em=(SET.support_email||"").trim(),hr=(SET.support_hours||"").trim();
  const rows=(ph?`<a class="hl" href="tel:+${ph.length===10?"91"+ph:ph}"><i>☎</i><span>${t("callus")}<small>${esc(SET.support_phone)}</small></span></a>`:"")
   +(wa?`<a class="hl wa" href="https://wa.me/${wa}?text=${encodeURIComponent(t("wamsg"))}" target="_blank" rel="noopener"><i>✆</i><span>${t("wausb")}<small>${esc(SET.support_whatsapp)}</small></span></a>`:"")
-  +`<a class="hl" href="download.html"><i>⬇</i><span>${t("getapp")}<small>${t("getapps")}</small></span></a>`
+  +(installEvt?`<button class="hl" onclick="installApp()"><i>＋</i><span>${S.lang==="hi"?"होम स्क्रीन पर जोड़ें":"Add to home screen"}<small>${S.lang==="hi"?"ऐप की तरह खोलें":"Open VoltEase like an app"}</small></span></button>`:"")
+   +`<a class="hl" href="download.html"><i>⬇</i><span>${t("getapp")}<small>${t("getapps")}</small></span></a>`
   +(/^\S+@\S+\.\S+$/.test(em)?`<a class="hl" href="mailto:${esc(em)}"><i>✉</i><span>${t("mailus")}<small>${esc(em)}</small></span></a>`:"");
  $("#shB").innerHTML=`<h1 id="shT" style="font-size:21px">${t("helpT")}</h1><p class="sub" style="margin-bottom:14px">${t("helpS")}</p>${rows||`<p class="mut">${t("nohelp")}</p>`}${hr?`<p class="mut" style="margin:4px 0 12px">${esc(hr)}</p>`:""}<button class="btn2" style="width:100%;padding:12px" onclick="closeHelp()">${t("closeb")}</button>`;
  $("#sheet").hidden=false;try{history.pushState({s:S.step,d:HD,my:!!S.my,sheet:1},"")}catch(x){}}
@@ -398,7 +410,6 @@ document.getElementById("hp").onclick=openHelp;
 SB.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){S.rec=true;S.my=false;S.err="";S.note="";renderRec()}});
 try{history.replaceState({s:0,d:0},"")}catch(x){}
 render();load();
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>

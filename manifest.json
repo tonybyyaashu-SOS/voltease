@@ -1,6 +1,6 @@
 {
-  "id": "./",
-  "name": "VoltEase \u2013 EV scooters on EMI or rent",
+  "id": "/voltease/",
+  "name": "VoltEase – EV scooters on EMI or rent",
   "short_name": "VoltEase",
   "description": "Book an electric scooter on easy EMI or weekly rent.",
   "lang": "en-IN",
@@ -34,6 +34,66 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "handle_links": "preferred",
+  "shortcuts": [
+    {
+      "name": "My bookings",
+      "short_name": "Bookings",
+      "url": "./?go=my",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Help and support",
+      "short_name": "Help",
+      "url": "./?go=help",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-home.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Pick city, hub and plan"
+    },
+    {
+      "src": "screenshot-scooters.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Choose your scooter"
+    },
+    {
+      "src": "screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "VoltEase on a large screen"
     }
   ]
 }

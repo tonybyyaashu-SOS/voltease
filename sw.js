@@ -1,25 +1,47 @@
-const V="voltease-v4",STATIC=V+"-static",RT=V+"-rt";
-const SHELL=["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","hero.jpg","thumb.png","intro.jpg"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(STATIC).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>!x.startsWith(V)).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+const PREFIX="voltease-",V=PREFIX+"v5",STATIC=V+"-static",RT=V+"-rt";
+const SHELL=["./","offline.html","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","hero.jpg","thumb.png","intro.jpg"];
 const CDN=["cdn.jsdelivr.net","unpkg.com","fonts.googleapis.com","fonts.gstatic.com"];
-async function netFirst(req){
- const c=await caches.open(STATIC);
- try{const r=await Promise.race([fetch(req),new Promise((_,j)=>setTimeout(()=>j(new Error("slow")),3500))]);if(r&&r.ok)c.put(req,r.clone());return r}
- catch(e){return (await c.match(req))||(await c.match("index.html"))||Response.error()}
+/* never stored: admin, diagnostics, APK info */
+const LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+const PRIVATE=/\/(admin\.html|check\.html|apk\.json)$/;
+
+self.addEventListener("install",e=>{e.waitUntil(caches.open(STATIC)
+ .then(c=>Promise.allSettled(SHELL.map(u=>c.add(new Request(u,{cache:"reload"})))))
+ .then(()=>caches.open(RT)).then(c=>c.add(LIB).catch(()=>{}))
+ .then(()=>self.skipWaiting()))});
+
+/* delete only VoltEase caches: github.io shares one origin across repos */
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys()
+ .then(k=>Promise.all(k.filter(x=>x.startsWith(PREFIX)&&x!==STATIC&&x!==RT).map(x=>caches.delete(x))))
+ .then(()=>self.clients.claim()))});
+
+async function page(e){
+ const req=e.request,u=new URL(req.url),c=await caches.open(STATIC);
+ /* cache key drops the query, so login codes are never stored */
+ let path=u.pathname;if(path.endsWith("/index.html"))path=path.slice(0,-10);
+ const key=u.origin+path;
+ const net=fetch(req).then(async r=>{if(r.ok&&!r.redirected)await c.put(key,r.clone());return r});
+ e.waitUntil(net.catch(()=>{}));
+ const slow=new Promise(res=>setTimeout(res,3500));
+ try{const r=await Promise.race([net,slow]);if(r)return r;return (await c.match(key))||await net}
+ catch(x){return (await c.match(key))||(await c.match("offline.html"))||Response.error()}
 }
-async function swr(req,name){
- const c=await caches.open(name),hit=await c.match(req);
- const net=fetch(req).then(r=>{if(r&&(r.ok||r.type==="opaque"))c.put(req,r.clone());return r}).catch(()=>null);
- return hit||(await net)||Response.error();
+async function swr(e,name){
+ const req=e.request,c=await caches.open(name),hit=await c.match(req);
+ const net=fetch(req).then(async r=>{if(r.ok||r.type==="opaque")await c.put(req,r.clone());return r});
+ e.waitUntil(net.catch(()=>{}));
+ return hit||net.catch(()=>Response.error());
 }
 self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;
  const u=new URL(r.url);
  if(u.origin===location.origin){
-  if(r.mode==="navigate"||/\.(html|json)$/.test(u.pathname)||u.pathname.endsWith("/")){e.respondWith(netFirst(r));return}
-  if(/\.(png|jpg|jpeg|webp|svg|ico|js|css)$/.test(u.pathname)){e.respondWith(swr(r,STATIC));return}
+  if(!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;
+  if(PRIVATE.test(u.pathname))return;
+  if(r.mode==="navigate"){e.respondWith(page(e));return}
+  if(/\.(png|jpg|jpeg|webp|svg|ico|js|css|json)$/.test(u.pathname)&&!u.search)e.respondWith(swr(e,STATIC));
   return;
  }
- if(CDN.includes(u.hostname)){e.respondWith(swr(r,RT))}
+ /* Supabase is not listed, so auth and booking data are never cached */
+ if(CDN.includes(u.hostname))e.respondWith(swr(e,RT));
 });
