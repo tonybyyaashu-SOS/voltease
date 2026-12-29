@@ -29,7 +29,7 @@ button,a.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:11
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .thumb{width:84px;height:70px;border-radius:10px;background:var(--soft) center/cover no-repeat;flex:none}
 .bar{display:flex;gap:8px;margin-bottom:8px}
-.tabs button{padding:9px 2px;font-size:13px}
+.tabs{overflow-x:auto}.tabs button{padding:9px 10px;font-size:13px;flex:1 0 auto;white-space:nowrap}
 .bw{height:8px;border-radius:4px;background:var(--brand);min-width:3px}.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}.stat div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:22px}.nt{font-style:italic;color:var(--mut);font-size:14px}.bar input{margin:0}
 :focus-visible{outline:3px solid #F2A900;outline-offset:2px}
 @media (min-width:900px){
@@ -51,7 +51,7 @@ const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_pu
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
-let tab="b",rows=[],models=[],hubs=[],cfg={},q="",filter="all",msg="",msgOk=false;
+let tab="b",rows=[],models=[],hubs=[],svr=[],sfilter="open",cfg={},q="",filter="all",msg="",msgOk=false;
 const say=(t,ok)=>{msg=t;msgOk=!!ok;draw()};
 
 function login(err){
@@ -67,18 +67,19 @@ async function start(){
  await loadAll();
 }
 async function loadAll(){
- const [b,m,h,s]=await Promise.all([
+ const [b,m,h,s,sv]=await Promise.all([
   SB.from("admin_bookings").select("*").order("created_at",{ascending:false}).limit(1000),
   SB.from("scooter_models").select("*").order("price"),
   SB.from("hubs").select("*").order("city").order("name"),
-  SB.from("app_settings").select("key,value")]);
+  SB.from("app_settings").select("key,value"),
+  SB.from("admin_service_requests").select("*").order("created_at",{ascending:false}).limit(500)]);
  const e=b.error||m.error||h.error;if(e){app.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
- rows=b.data;models=m.data;hubs=h.data;cfg={};(s.data||[]).forEach(r=>{cfg[r.key]=r.value});draw();
+ rows=b.data;models=m.data;hubs=h.data;svr=(sv&&sv.data)||[];cfg={};(s.data||[]).forEach(r=>{cfg[r.key]=r.value});draw();
 }
 function draw(){
- const T=[["b","Bookings"],["a","Stats"],["m","Scooters"],["h","Hubs"],["s","Settings"]];
+ const T=[["b","Bookings"],["a","Stats"],["m","Scooters"],["h","Hubs"],["v","Service"],["s","Settings"]];
  app.innerHTML=`<div class="tabs">${T.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="tab='${k}';msg='';draw()">${l}</button>`).join("")}</div>
- ${msg?`<p class="${msgOk?"ok":"err"}" role="alert">${esc(msg)}</p>`:""}<div class="cg">${tab==="b"?vBookings():tab==="a"?vStats():tab==="m"?vModels():tab==="h"?vHubs():vEmi()+vApk()+vLogin()+vSettings()}</div>`;
+ ${msg?`<p class="${msgOk?"ok":"err"}" role="alert">${esc(msg)}</p>`:""}<div class="cg">${tab==="b"?vBookings():tab==="a"?vStats():tab==="m"?vModels():tab==="h"?vHubs():tab==="v"?vService():vEmi()+vApk()+vLogin()+vSettings()}</div>`;
  const s=$("#qs");if(s){s.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;draw();const n=$("#qs");n.focus();n.setSelectionRange(p,p)}}
 }
 /* ---------- bookings ---------- */
@@ -135,6 +136,28 @@ function vStats(){
  <div class="card"><b>Cities</b>${bars(g(x=>x.city))}</div>
  <div class="card"><b>Plans</b>${bars(g(x=>x.plan_type==="rent"?"Rental":x.pay_mode==="full"?"Own, full payment":"Own, EMI"))}</div>
  <p class="m">Based on the latest ${rows.length} bookings.</p>`;
+}
+const KIND={service:"Service visit",repair:"Repair",breakdown:"Breakdown"};
+function waSv(r){
+ const head="Namaste "+r.customer_name+", ";
+ const body={open:"aapki VoltEase service request "+r.request_code+" mil gayi hai. Hum jaldi sampark karenge.",in_progress:"aapki service request "+r.request_code+" par kaam shuru ho gaya hai.",done:"aapki service request "+r.request_code+" poori ho gayi hai. Dhanyavaad!",cancelled:"aapki service request "+r.request_code+" cancel ho gayi hai."}[r.status];
+ return "https://wa.me/91"+encodeURIComponent(r.phone)+"?text="+encodeURIComponent(head+body);
+}
+function vService(){
+ const list=svr.filter(x=>sfilter==="all"||x.status===sfilter),cnt=s=>svr.filter(x=>x.status===s).length;
+ return `<div class="bar"><select aria-label="Filter" onchange="sfilter=this.value;draw()" style="margin:0">${["all","open","in_progress","done","cancelled"].map(s=>`<option value="${s}" ${sfilter===s?"selected":""}>${s==="all"?"All ("+svr.length+")":s.replace("_"," ")+" ("+cnt(s)+")"}</option>`).join("")}</select><button class="g" onclick="reloadSv()">Refresh</button></div>
+ ${list.length?list.map(r=>`<div class="card"><div class="r"><b>${esc(r.request_code)}</b><span class="pill ${r.status==="done"?"delivered":r.status==="in_progress"?"confirmed":esc(r.status)}">${esc(String(r.status).replace("_"," "))}</span></div>
+ <div>${esc(KIND[r.kind]||r.kind)}${r.category?" · "+esc(r.category):""}</div>
+ <div>${esc(r.customer_name)} · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></div>
+ ${r.booking_code?`<div class="m">Booking: ${esc(r.booking_code)}</div>`:""}${r.preferred_date?`<div class="m">Preferred date: ${esc(r.preferred_date)}</div>`:""}${r.location_text?`<div class="m">Location: ${esc(r.location_text)}</div>`:""}${r.details?`<div class="m">${esc(r.details)}</div>`:""}
+ <div class="m">${esc(new Date(r.created_at).toLocaleString("en-IN"))}</div>
+ <div class="acts">${["in_progress","done","cancelled","open"].filter(x=>x!==r.status).map(x=>`<button class="g" onclick="setSv('${esc(r.id)}','${x}')">${x.replace("_"," ")}</button>`).join("")}<a class="btn" style="background:#1a7f4b;color:#fff;padding:7px 11px;font-size:14px" href="${esc(waSv(r))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join(""):`<p class="m">No service requests.</p>`}`;
+}
+async function reloadSv(){const r=await SB.from("admin_service_requests").select("*").order("created_at",{ascending:false}).limit(500);if(!r.error)svr=r.data;draw()}
+async function setSv(id,st){
+ const r=await SB.from("service_requests").update({status:st}).eq("id",id);
+ if(r.error)return say(r.error.message);
+ const g=await SB.from("admin_service_requests").select("*").order("created_at",{ascending:false}).limit(500);if(!g.error)svr=g.data;say("Service request set to "+st.replace("_"," "),true);
 }
 async function setStatus(id,s){
  const r=await SB.from("bookings").update({status:s}).eq("id",id);
