@@ -168,6 +168,7 @@ d.onclick=window.hideIntro;setTimeout(window.hideIntro,3800)})();
 <nav id="tabbar" aria-label="Main"></nav>
 <div class="foot" id="foot"><div></div></div>
 <script>
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
 window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="padding:18px"><b>VoltEase could not start.</b><p style="color:#4F7077">'+String(e.message||"Error").replace(/[<>&]/g,"")+'</p><p>Please refresh. If it keeps happening, try another network (Wi-Fi or mobile data) and tell us.</p><button class="cta" style="width:100%" onclick="location.reload()">Reload</button></div>'}});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -407,7 +408,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="2.0";
+const APP_VER="2.1";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -620,7 +621,7 @@ S.tab="home";S.sub="";S.amode="in";
 try{const l=localStorage.getItem("ve_lang_app");if(l==="hi"||l==="en")S.lang=l;applyTheme(localStorage.getItem("ve_theme")||"auto")}catch(e){}
 try{history.replaceState({s:0,d:0,tab:"home",sub:""},"")}catch(x){}
 render();load();
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
 </script>
 </body>
 </html>
