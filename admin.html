@@ -40,6 +40,7 @@ button,a.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:11
  .cg>.bar,.cg>.stat,.cg>p{grid-column:1/-1}.cg>.bar{max-width:640px}
  .card:hover{border-color:var(--brand)}
 }
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -47,6 +48,7 @@ button,a.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:11
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
+const linkHash=location.hash;
 const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -56,8 +58,29 @@ const say=(t,ok)=>{msg=t;msgOk=!!ok;draw()};
 
 function login(err){
  $("#out").hidden=true;
- app.innerHTML=`<p class="m">Owner sign in</p><input id="e" type="text" inputmode="email" autocapitalize="none" placeholder="Email"><input id="p" type="password" placeholder="Password"><button id="go">Sign in</button>${err?`<p class="err" role="alert">${esc(err)}</p>`:""}`;
+ app.innerHTML=`<p class="m">Owner sign in</p><input id="e" type="text" inputmode="email" autocapitalize="none" placeholder="Email"><input id="p" type="password" placeholder="Password"><button id="go">Sign in</button> <button class="g" id="fg">Forgot password?</button>${err?`<p class="err" role="alert">${esc(err)}</p>`:""}`;
  $("#go").onclick=async()=>{const r=await SB.auth.signInWithPassword({email:$("#e").value.trim().toLowerCase(),password:$("#p").value});if(r.error)return login(r.error.message);start()};
+ $("#fg").onclick=async()=>{
+  const email=$("#e").value.trim().toLowerCase();
+  if(!email)return login("Pehle apna email likhiye, phir Forgot password dabaiye.");
+  $("#fg").disabled=true;
+  const r=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  login(r.error?r.error.message:"Agar ye email registered hai, to reset link bhej diya gaya hai. Inbox aur Spam dekhiye.");
+ };
+}
+function newPassword(err){
+ $("#out").hidden=true;
+ app.innerHTML=`<p class="m">Set a new password</p><input id="n1" type="password" autocomplete="new-password" placeholder="New password (8+ characters)"><input id="n2" type="password" autocomplete="new-password" placeholder="Repeat new password"><button id="sp">Save password</button>${err?`<p class="err" role="alert">${esc(err)}</p>`:""}`;
+ $("#sp").onclick=async()=>{
+  const a=$("#n1").value;
+  if(a.length<8)return newPassword("Kam se kam 8 characters rakhiye.");
+  if(a!==$("#n2").value)return newPassword("Dono password same nahi hain.");
+  const r=await SB.auth.updateUser({password:a});
+  if(r.error)return newPassword(r.error.message);
+  history.replaceState(null,"",location.pathname);
+  await SB.auth.signOut();
+  login("Password badal gaya. Naye password se sign in kijiye.");
+ };
 }
 async function start(){
  const u=await SB.auth.getUser();if(!u.data.user)return login();
@@ -302,7 +325,9 @@ async function reload(t){
  if(!m.error)models=m.data;if(!h.error)hubs=h.data;say(t,true);
 }
 $("#out").onclick=async()=>{await SB.auth.signOut();login()};
-start();
+if(/type=recovery/.test(linkHash))SB.auth.getSession().then(r=>r.data.session?newPassword():login("Reset link kaam nahi kiya. Dobara Forgot password dabaiye."));
+else if(/error_code=|error=/.test(linkHash))login("Reset link purana ya galat hai. Dobara Forgot password dabaiye.");
+else start();
 </script>
 </body>
 </html>
