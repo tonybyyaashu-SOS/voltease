@@ -6,8 +6,6 @@
 <meta name="claude:search" content="VoltEase is a mobile booking app for electric scooters in India. A rider picks a city and hub, chooses to own on monthly EMI or rent weekly, selects a scooter, completes Aadhaar and PAN KYC, and confirms the booking. Similar to EV rental and instalment apps. Demo with sample prices.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04181D">
-<meta name="description" content="Book an electric scooter on easy EMI or weekly rent.">
-<meta name="apple-mobile-web-app-title" content="VoltEase">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -118,6 +116,37 @@ a{color:var(--brand)}
 #intro img{width:100%;height:100%;object-fit:cover;display:block}
 #intro.out{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#intro{transition:none}}
+#upd{background:var(--soft);border:1.5px solid var(--brand);border-radius:14px;padding:10px 12px;margin:0 0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
+#upd[hidden]{display:none}#upd a{background:var(--brand);color:var(--bi);border-radius:10px;padding:7px 14px;font-weight:700;text-decoration:none;white-space:nowrap}
+#upd button{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:0 4px}
+
+:root{--tb:calc(64px + env(safe-area-inset-bottom,0px))}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabbar .in{max-width:560px;margin:0 auto;display:flex;height:64px}
+#tabbar button{flex:1;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 12px Hind,sans-serif;cursor:pointer;padding:0;min-width:0}
+#tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tabbar button.on{color:var(--brand)}
+.foot{bottom:var(--tb);padding:10px 18px}
+.wrap{padding-bottom:calc(118px + var(--tb))}
+body.nofoot .wrap{padding-bottom:calc(28px + var(--tb))}
+body.nofoot .foot{display:none}
+textarea,input[type=date]{width:100%;font:500 16px Hind,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px;box-shadow:var(--sh);resize:vertical}
+.li{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px;color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--sh)}
+.li .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center}
+.li .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.li b{display:block;font-size:16px}.li small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.li .ch{margin-left:auto;color:var(--mut)}.li .ch svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.li.danger{border-color:var(--err);color:var(--err)}.li.danger .ic{background:transparent;color:var(--err)}.li.danger .ch{color:var(--err)}
+.svh{border-radius:20px;height:150px;margin:0 0 16px;background:radial-gradient(circle at 72% 28%,rgba(51,225,209,.4),transparent 55%),linear-gradient(135deg,#04181D,#0A5260);display:grid;place-items:center;box-shadow:var(--sh)}
+.svh svg{width:84px;height:84px;stroke:#FFC93C;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pfh{text-align:center;margin:0 0 18px}.pfh b{font-size:21px;display:block;font-family:Sora,Hind,sans-serif}.pfh span{color:var(--mut);font-size:14px;display:block}
+.av{width:92px;height:92px;border-radius:50%;margin:6px auto 10px;background:linear-gradient(135deg,#12B6C5,#087887);color:#fff;display:grid;place-items:center;font:700 38px Sora,sans-serif;box-shadow:0 8px 20px rgba(10,135,148,.35)}
+.subh{display:flex;align-items:center;gap:10px;margin:0 0 14px}.subh h1{margin:0;font-size:22px}
+.subh button{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.subh button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg)}
+.soon{text-align:center;padding:34px 10px}.soonic{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center}
+.soonic svg{width:48px;height:48px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.soon h2{margin:0;font-size:22px}
 </style>
 </head>
 <body>
@@ -129,15 +158,16 @@ window.__introT=Date.now();
 window.hideIntro=function(){var el=document.getElementById("intro");if(!el)return;el.className="out";setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},500)};
 d.onclick=window.hideIntro;setTimeout(window.hideIntro,3800)})();
 </script>
-<header class="hdr"><div class="in"><div class="brand"><img src="icon-192.png" alt="" onerror="this.style.display='none'"><span>Volt<em>Ease</em></span></div><div style="display:flex;gap:8px"><button class="lang" id="hp" aria-label="Help" style="padding:6px 10px;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></button><button class="lang" id="mb">My bookings</button><button class="lang" id="lang" aria-label="Language">हिं</button></div></div></header>
+<header class="hdr"><div class="in"><div class="brand"><img src="icon-192.png" alt="" onerror="this.style.display='none'"><span>Volt<em>Ease</em></span></div><div style="display:flex;gap:8px"><button class="lang" id="hp" aria-label="Help" style="padding:6px 10px;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></button><button class="lang" id="lang" aria-label="Language">हिं</button></div></div></header>
 <div class="wrap">
+  <div id="upd" hidden></div>
   <ol class="steps" id="bar"></ol>
   <main id="app"></main>
 </div>
 <div id="sheet" hidden><div class="bk" onclick="closeHelp()"></div><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="gr"></div><div id="shB"></div></div></div>
+<nav id="tabbar" aria-label="Main"></nav>
 <div class="foot" id="foot"><div></div></div>
 <script>
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
 window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="padding:18px"><b>VoltEase could not start.</b><p style="color:#4F7077">'+String(e.message||"Error").replace(/[<>&]/g,"")+'</p><p>Please refresh. If it keeps happening, try another network (Wi-Fi or mobile data) and tell us.</p><button class="cta" style="width:100%" onclick="location.reload()">Reload</button></div>'}});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -158,8 +188,8 @@ next:"आगे बढ़ें",book:"बुकिंग पक्की कर
 e_aad:"सही 12 अंकों का आधार नंबर डालें।",e_pan:"सही पैन डालें, जैसे ABCDE1234F।",e_file:"आधार और पैन दोनों की फोटो अपलोड करें।",e_c:"आगे बढ़ने के लिए सहमति पर टिक करें।",rs:"₹"}};
 let CITIES={},HUB={},HINFO={},SET={};const _x={Delhi:["Laxmi Nagar Hub","Dwarka Hub"],Jaipur:["Malviya Nagar Hub","Mansarovar Hub"],Lucknow:["Gomti Nagar Hub","Alambagh Hub"],Patna:["Boring Road Hub","Kankarbagh Hub"],Indore:["Vijay Nagar Hub","Palasia Hub"]};
 let M=[];const _m=[{id:"s1",n:"Volt S1",price:33000,rent:950,dep:2000,rg:80},{id:"s1r",n:"Volt S1",tag:1,price:27500,rent:800,dep:1500,rg:70},{id:"mx",n:"Volt Max",price:48000,rent:1300,dep:3000,rg:110}];
-Object.assign(T.en,{google:"Continue with Google",or:"or",signedas:"Signed in as",otheracct:"Use another account",s2d:"Confirm your name and mobile number. We use the number to contact you about your booking.",e_gfail:"Google sign-in is not available right now. Please use email.",typeemail:"Type your email to confirm",wrongemail:"That is not your email.",getapp:"Get the app",getapps:"Install on your phone",mysub:"Sign in to see your bookings.",forgot:"Forgot password?",resetsent:"If this email has an account, we have sent a link to reset the password. Check your inbox and spam folder.",resetfail:"We could not send the email right now. Please contact support.",newpw:"Set a new password",newpws:"Choose a password you have not used before.",savepw:"Save password",pwdone:"Password changed. You are signed in.",delacc:"Delete my account",delblock:"You cannot delete your account right now",delblock2:"You have a booking that is confirmed or already with you. Please contact support first. Once it is closed, you can delete your account.",delT:"Delete your account?",delW:"Your name, phone number and email will be removed 7 days after you confirm, and any pending booking is cancelled. Booking amounts and dates stay in our accounting records without your name or phone. You can change your mind within 7 days.",deltype:"Type DELETE to confirm",deltypeerr:"Please type DELETE exactly.",delgo:"Delete my account",wrongpw:"Password is not correct.",delreq:"Deletion scheduled.",delundone:"Deletion cancelled. Your account stays.",delsched:"Your account will be deleted on",delsched2:"You can still cancel this until then.",undodel:"Keep my account",st_completed:"Completed",helpT:"Need help?",helpS:"We are happy to help with booking, plans or pickup.",callus:"Call us",wausb:"Chat on WhatsApp",mailus:"Email us",nohelp:"Contact details will be added soon.",closeb:"Close",wamsg:"Hello VoltEase, I need help with my booking.",mb:"My bookings",mytitle:"My bookings",nobk:"No bookings yet.",cancelbk:"Cancel booking",sure:"Cancel this booking?",yescx:"Yes, cancel",nocx:"No, keep it",signout:"Sign out",back2:"Book a scooter",signinbtn:"Sign in",addr:"Address",hphone:"Hub phone",map:"Map",openmap:"Open in Maps",st_pending:"Pending",st_confirmed:"Confirmed",st_delivered:"Delivered",st_cancelled:"Cancelled",cxdone:"Booking cancelled.",st0:"City",st1:"Scooter",st2:"Account",st3:"Confirm",eb:"Electric scooters",hero:"Ride electric. Pay easy.",herosub:"Own on simple EMI or rent weekly. Pick up from a hub near you.",p1:"EMI or rent",p2:"Pickup at hub",p3:"KYC at hub",agree:"By creating an account you agree to our",tl:"Terms",and:"and",pl:"Privacy Policy",name:"Full name",phone:"Mobile number",email:"Email",pw:"Password (min 6)",signup:"Create account",signin:"I already have an account",tosignup:"New here? Create account",e_name:"Enter your name.",e_phone:"Enter a 10-digit mobile number.",e_mail:"Enter a valid email.",e_pw:"Password needs at least 6 characters.",chkmail:"Account created. Check your email to confirm, then sign in.",wait:"Please wait…",fail:"Something went wrong. Try again.",loadfail:"Could not load data. Check your internet."});
-Object.assign(T.hi,{google:"Google से जारी रखें",or:"या",signedas:"साइन इन:",otheracct:"दूसरा अकाउंट",s2d:"अपना नाम और मोबाइल नंबर पक्का करें। इस नंबर पर हम आपकी बुकिंग के बारे में संपर्क करेंगे।",e_gfail:"अभी Google साइन-इन उपलब्ध नहीं है। कृपया ईमेल से करें।",typeemail:"पक्का करने के लिए अपना ईमेल टाइप करें",wrongemail:"यह आपका ईमेल नहीं है।",getapp:"ऐप पाएँ",getapps:"अपने फोन में इंस्टॉल करें",mysub:"अपनी बुकिंग देखने के लिए साइन इन करें।",forgot:"पासवर्ड भूल गए?",resetsent:"अगर इस ईमेल का अकाउंट है तो हमने पासवर्ड बदलने का लिंक भेजा है। इनबॉक्स और स्पैम देखें।",resetfail:"अभी ईमेल नहीं भेज पाए। कृपया सपोर्ट से संपर्क करें।",newpw:"नया पासवर्ड बनाएँ",newpws:"ऐसा पासवर्ड चुनें जो पहले इस्तेमाल न किया हो।",savepw:"पासवर्ड सेव करें",pwdone:"पासवर्ड बदल गया। आप साइन इन हैं।",delacc:"मेरा अकाउंट डिलीट करें",delblock:"अभी आप अकाउंट डिलीट नहीं कर सकते",delblock2:"आपकी एक बुकिंग पक्की है या आपके पास है। पहले सपोर्ट से संपर्क करें। बुकिंग बंद होने पर आप अकाउंट डिलीट कर सकेंगे।",delT:"अकाउंट डिलीट करें?",delW:"पक्का करने के 7 दिन बाद आपका नाम, फोन नंबर और ईमेल हटा दिए जाएँगे, और कोई लंबित बुकिंग रद्द हो जाएगी। बुकिंग की रकम और तारीख बिना नाम और फोन के हमारे हिसाब के रिकॉर्ड में रहती है। 7 दिन के अंदर आप मन बदल सकते हैं।",deltype:"पक्का करने के लिए DELETE टाइप करें",deltypeerr:"कृपया ठीक DELETE टाइप करें।",delgo:"मेरा अकाउंट डिलीट करें",wrongpw:"पासवर्ड सही नहीं है।",delreq:"डिलीट की तारीख तय हो गई।",delundone:"डिलीट रद्द हो गया। आपका अकाउंट रहेगा।",delsched:"आपका अकाउंट डिलीट होगा",delsched2:"तब तक आप इसे रद्द कर सकते हैं।",undodel:"मेरा अकाउंट रखें",st_completed:"पूरी हुई",helpT:"मदद चाहिए?",helpS:"बुकिंग, प्लान या पिकअप में हम मदद करेंगे।",callus:"कॉल करें",wausb:"WhatsApp पर चैट करें",mailus:"ईमेल करें",nohelp:"संपर्क की जानकारी जल्द जोड़ी जाएगी।",closeb:"बंद करें",wamsg:"नमस्ते VoltEase, मुझे अपनी बुकिंग में मदद चाहिए।",mb:"मेरी बुकिंग",mytitle:"मेरी बुकिंग",nobk:"अभी कोई बुकिंग नहीं।",cancelbk:"बुकिंग रद्द करें",sure:"यह बुकिंग रद्द करें?",yescx:"हाँ, रद्द करें",nocx:"नहीं, रहने दें",signout:"साइन आउट",back2:"स्कूटर बुक करें",signinbtn:"साइन इन",addr:"पता",hphone:"हब फोन",map:"नक्शा",openmap:"मैप में खोलें",st_pending:"लंबित",st_confirmed:"पक्की",st_delivered:"सौंप दी गई",st_cancelled:"रद्द",cxdone:"बुकिंग रद्द हो गई।",st0:"शहर",st1:"स्कूटर",st2:"अकाउंट",st3:"बुकिंग",eb:"इलेक्ट्रिक स्कूटर",hero:"इलेक्ट्रिक चलाइए, आसानी से चुकाइए।",herosub:"आसान किस्तों पर लें या हफ्ते के किराये पर। नज़दीकी हब से पिकअप करें।",p1:"EMI या किराया",p2:"हब से पिकअप",p3:"KYC हब पर",agree:"अकाउंट बनाकर आप हमारे",tl:"नियम व शर्तें",and:"और",pl:"प्राइवेसी पॉलिसी",name:"पूरा नाम",phone:"मोबाइल नंबर",email:"ईमेल",pw:"पासवर्ड (कम से कम 6)",signup:"अकाउंट बनाएँ",signin:"मेरा अकाउंट पहले से है",tosignup:"नए हैं? अकाउंट बनाएँ",e_name:"अपना नाम डालें।",e_phone:"10 अंकों का मोबाइल नंबर डालें।",e_mail:"सही ईमेल डालें।",e_pw:"पासवर्ड कम से कम 6 अक्षर का हो।",chkmail:"अकाउंट बन गया। ईमेल से कन्फर्म करें, फिर साइन इन करें।",wait:"कृपया रुकें…",fail:"कुछ गड़बड़ हुई। फिर कोशिश करें।",loadfail:"डेटा नहीं मिला। इंटरनेट जाँचें।"});
+Object.assign(T.en,{tbHome:"Home",tbService:"Service",tbMember:"Membership",tbProfile:"Profile",svT:"Service & Support",svS:"Service made easy. Keep your scooter in top condition.",sv1:"Book Service",sv1d:"Schedule a service visit",sv2:"Repair Request",sv2d:"Report an issue",sv3:"Breakdown Assistance",sv3d:"Get roadside help",sv4:"Track Service",sv4d:"Check status",callsup:"Call Support",needlogin:"Sign in to continue",needloginS:"Sign in to send and track service requests.",rel:"Related booking (optional)",nobook:"None",pdate:"Preferred date",note2:"Notes (optional)",cat:"What is the problem?",c_battery:"Battery",c_charging:"Charging",c_brakes:"Brakes",c_tyre:"Tyre",c_motor:"Motor",c_other:"Other",descr:"Describe the issue",loc:"Where are you? (landmark or address)",callnow:"Call roadside help now",e_desc:"Please describe the issue (at least 10 letters).",e_loc:"Please tell us where you are.",e_cat:"Choose what the problem is.",e_date:"Choose a preferred date.",submit:"Send request",rdone:"Request sent",rdoneS:"Our team will contact you soon. Your request ID:",viewtrack:"Track service",norq:"No service requests yet.",k_service:"Service",k_repair:"Repair",k_breakdown:"Breakdown",rs_open:"Open",rs_in_progress:"In progress",rs_done:"Done",rs_cancelled:"Cancelled",cancelrq:"Cancel request",sure2:"Cancel this request?",mbT:"Membership",mbD:"Exclusive benefits for VoltEase riders are on the way.",soonT:"Coming soon",soonD:"We are working on this. Stay tuned!",pfT:"Profile",signinpfs:"Sign in to manage your bookings, service requests and settings.",pf1:"My Bookings",pf2:"My Documents",pf3:"Payment History",pf4:"Referral & Rewards",pf5:"Settings",pf6:"Help & Support",pf7:"About VoltEase",pf8:"Logout",docsH:"KYC at the hub",docsC:"Online KYC coming soon",docsD:"Your original Aadhaar and PAN are verified in person at the hub when you collect your scooter. The app does not store them.",payNote:"Amounts for each booking. The hub collects the payment. Online payment history will appear here once online payments start.",nopay:"No bookings yet.",payvia:"Pay now",langL:"Language",themeL:"Theme",th_auto:"Auto",th_light:"Light",th_dark:"Dark",acctL:"Account",abD:"Electric scooters on easy EMI or weekly rent.",abW:"App version",abV:"Android app version",updnew:"A new app version is available",updgo:"Update",updlater:"Later",google:"Continue with Google",or:"or",signedas:"Signed in as",otheracct:"Use another account",s2d:"Confirm your name and mobile number. We use the number to contact you about your booking.",e_gfail:"Google sign-in is not available right now. Please use email.",typeemail:"Type your email to confirm",wrongemail:"That is not your email.",getapp:"Get the app",getapps:"Install on your phone",mysub:"Sign in to see your bookings.",forgot:"Forgot password?",resetsent:"If this email has an account, we have sent a link to reset the password. Check your inbox and spam folder.",resetfail:"We could not send the email right now. Please contact support.",newpw:"Set a new password",newpws:"Choose a password you have not used before.",savepw:"Save password",pwdone:"Password changed. You are signed in.",delacc:"Delete my account",delblock:"You cannot delete your account right now",delblock2:"You have a booking that is confirmed or already with you. Please contact support first. Once it is closed, you can delete your account.",delT:"Delete your account?",delW:"Your name, phone number and email will be removed 7 days after you confirm, and any pending booking is cancelled. Booking amounts and dates stay in our accounting records without your name or phone. You can change your mind within 7 days.",deltype:"Type DELETE to confirm",deltypeerr:"Please type DELETE exactly.",delgo:"Delete my account",wrongpw:"Password is not correct.",delreq:"Deletion scheduled.",delundone:"Deletion cancelled. Your account stays.",delsched:"Your account will be deleted on",delsched2:"You can still cancel this until then.",undodel:"Keep my account",st_completed:"Completed",helpT:"Need help?",helpS:"We are happy to help with booking, plans or pickup.",callus:"Call us",wausb:"Chat on WhatsApp",mailus:"Email us",nohelp:"Contact details will be added soon.",closeb:"Close",wamsg:"Hello VoltEase, I need help with my booking.",mb:"My bookings",mytitle:"My bookings",nobk:"No bookings yet.",cancelbk:"Cancel booking",sure:"Cancel this booking?",yescx:"Yes, cancel",nocx:"No, keep it",signout:"Sign out",back2:"Book a scooter",signinbtn:"Sign in",addr:"Address",hphone:"Hub phone",map:"Map",openmap:"Open in Maps",st_pending:"Pending",st_confirmed:"Confirmed",st_delivered:"Delivered",st_cancelled:"Cancelled",cxdone:"Booking cancelled.",st0:"City",st1:"Scooter",st2:"Account",st3:"Confirm",eb:"Electric scooters",hero:"Ride electric. Pay easy.",herosub:"Own on simple EMI or rent weekly. Pick up from a hub near you.",p1:"EMI or rent",p2:"Pickup at hub",p3:"KYC at hub",agree:"By creating an account you agree to our",tl:"Terms",and:"and",pl:"Privacy Policy",name:"Full name",phone:"Mobile number",email:"Email",pw:"Password (min 6)",signup:"Create account",signin:"I already have an account",tosignup:"New here? Create account",e_name:"Enter your name.",e_phone:"Enter a 10-digit mobile number.",e_mail:"Enter a valid email.",e_pw:"Password needs at least 6 characters.",chkmail:"Account created. Check your email to confirm, then sign in.",wait:"Please wait…",fail:"Something went wrong. Try again.",loadfail:"Could not load data. Check your internet."});
+Object.assign(T.hi,{tbHome:"होम",tbService:"सर्विस",tbMember:"मेंबरशिप",tbProfile:"प्रोफाइल",svT:"सर्विस और सपोर्ट",svS:"सर्विस हुई आसान। अपने स्कूटर को अच्छी हालत में रखें।",sv1:"सर्विस बुक करें",sv1d:"सर्विस विज़िट तय करें",sv2:"रिपेयर रिक्वेस्ट",sv2d:"समस्या बताएँ",sv3:"ब्रेकडाउन सहायता",sv3d:"सड़क पर मदद पाएँ",sv4:"सर्विस ट्रैक करें",sv4d:"स्थिति देखें",callsup:"सपोर्ट को कॉल करें",needlogin:"आगे बढ़ने के लिए साइन इन करें",needloginS:"सर्विस रिक्वेस्ट भेजने और ट्रैक करने के लिए साइन इन करें।",rel:"संबंधित बुकिंग (वैकल्पिक)",nobook:"कोई नहीं",pdate:"पसंदीदा तारीख",note2:"नोट (वैकल्पिक)",cat:"समस्या क्या है?",c_battery:"बैटरी",c_charging:"चार्जिंग",c_brakes:"ब्रेक",c_tyre:"टायर",c_motor:"मोटर",c_other:"अन्य",descr:"समस्या बताएँ",loc:"आप कहाँ हैं? (लैंडमार्क या पता)",callnow:"अभी सड़क सहायता को कॉल करें",e_desc:"कृपया समस्या बताएँ (कम से कम 10 अक्षर)।",e_loc:"कृपया बताएँ कि आप कहाँ हैं।",e_cat:"समस्या का प्रकार चुनें।",e_date:"पसंदीदा तारीख चुनें।",submit:"रिक्वेस्ट भेजें",rdone:"रिक्वेस्ट भेज दी गई",rdoneS:"हमारी टीम जल्द संपर्क करेगी। आपकी रिक्वेस्ट ID:",viewtrack:"सर्विस ट्रैक करें",norq:"अभी कोई सर्विस रिक्वेस्ट नहीं।",k_service:"सर्विस",k_repair:"रिपेयर",k_breakdown:"ब्रेकडाउन",rs_open:"खुली",rs_in_progress:"चल रही है",rs_done:"पूरी हुई",rs_cancelled:"रद्द",cancelrq:"रिक्वेस्ट रद्द करें",sure2:"यह रिक्वेस्ट रद्द करें?",mbT:"मेंबरशिप",mbD:"VoltEase राइडर्स के लिए खास फायदे आने वाले हैं।",soonT:"जल्द आ रहा है",soonD:"हम इस पर काम कर रहे हैं। बने रहिए!",pfT:"प्रोफाइल",signinpfs:"अपनी बुकिंग, सर्विस रिक्वेस्ट और सेटिंग देखने के लिए साइन इन करें।",pf1:"मेरी बुकिंग",pf2:"मेरे दस्तावेज़",pf3:"भुगतान का इतिहास",pf4:"रेफरल और रिवॉर्ड",pf5:"सेटिंग",pf6:"मदद और सपोर्ट",pf7:"VoltEase के बारे में",pf8:"लॉग आउट",docsH:"KYC हब पर",docsC:"ऑनलाइन KYC जल्द",docsD:"स्कूटर लेते समय आपका असली आधार और पैन हब पर सामने दिखाकर जाँचा जाता है। ऐप इन्हें सेव नहीं करता।",payNote:"हर बुकिंग की रकम। भुगतान हब पर लिया जाता है। ऑनलाइन भुगतान शुरू होने पर उसका इतिहास यहाँ दिखेगा।",nopay:"अभी कोई बुकिंग नहीं।",payvia:"अभी देना है",langL:"भाषा",themeL:"थीम",th_auto:"ऑटो",th_light:"हल्का",th_dark:"गहरा",acctL:"अकाउंट",abD:"आसान किस्तों या साप्ताहिक किराये पर इलेक्ट्रिक स्कूटर।",abW:"ऐप वर्ज़न",abV:"एंड्रॉइड ऐप वर्ज़न",updnew:"ऐप का नया वर्ज़न उपलब्ध है",updgo:"अपडेट करें",updlater:"बाद में",google:"Google से जारी रखें",or:"या",signedas:"साइन इन:",otheracct:"दूसरा अकाउंट",s2d:"अपना नाम और मोबाइल नंबर पक्का करें। इस नंबर पर हम आपकी बुकिंग के बारे में संपर्क करेंगे।",e_gfail:"अभी Google साइन-इन उपलब्ध नहीं है। कृपया ईमेल से करें।",typeemail:"पक्का करने के लिए अपना ईमेल टाइप करें",wrongemail:"यह आपका ईमेल नहीं है।",getapp:"ऐप पाएँ",getapps:"अपने फोन में इंस्टॉल करें",mysub:"अपनी बुकिंग देखने के लिए साइन इन करें।",forgot:"पासवर्ड भूल गए?",resetsent:"अगर इस ईमेल का अकाउंट है तो हमने पासवर्ड बदलने का लिंक भेजा है। इनबॉक्स और स्पैम देखें।",resetfail:"अभी ईमेल नहीं भेज पाए। कृपया सपोर्ट से संपर्क करें।",newpw:"नया पासवर्ड बनाएँ",newpws:"ऐसा पासवर्ड चुनें जो पहले इस्तेमाल न किया हो।",savepw:"पासवर्ड सेव करें",pwdone:"पासवर्ड बदल गया। आप साइन इन हैं।",delacc:"मेरा अकाउंट डिलीट करें",delblock:"अभी आप अकाउंट डिलीट नहीं कर सकते",delblock2:"आपकी एक बुकिंग पक्की है या आपके पास है। पहले सपोर्ट से संपर्क करें। बुकिंग बंद होने पर आप अकाउंट डिलीट कर सकेंगे।",delT:"अकाउंट डिलीट करें?",delW:"पक्का करने के 7 दिन बाद आपका नाम, फोन नंबर और ईमेल हटा दिए जाएँगे, और कोई लंबित बुकिंग रद्द हो जाएगी। बुकिंग की रकम और तारीख बिना नाम और फोन के हमारे हिसाब के रिकॉर्ड में रहती है। 7 दिन के अंदर आप मन बदल सकते हैं।",deltype:"पक्का करने के लिए DELETE टाइप करें",deltypeerr:"कृपया ठीक DELETE टाइप करें।",delgo:"मेरा अकाउंट डिलीट करें",wrongpw:"पासवर्ड सही नहीं है।",delreq:"डिलीट की तारीख तय हो गई।",delundone:"डिलीट रद्द हो गया। आपका अकाउंट रहेगा।",delsched:"आपका अकाउंट डिलीट होगा",delsched2:"तब तक आप इसे रद्द कर सकते हैं।",undodel:"मेरा अकाउंट रखें",st_completed:"पूरी हुई",helpT:"मदद चाहिए?",helpS:"बुकिंग, प्लान या पिकअप में हम मदद करेंगे।",callus:"कॉल करें",wausb:"WhatsApp पर चैट करें",mailus:"ईमेल करें",nohelp:"संपर्क की जानकारी जल्द जोड़ी जाएगी।",closeb:"बंद करें",wamsg:"नमस्ते VoltEase, मुझे अपनी बुकिंग में मदद चाहिए।",mb:"मेरी बुकिंग",mytitle:"मेरी बुकिंग",nobk:"अभी कोई बुकिंग नहीं।",cancelbk:"बुकिंग रद्द करें",sure:"यह बुकिंग रद्द करें?",yescx:"हाँ, रद्द करें",nocx:"नहीं, रहने दें",signout:"साइन आउट",back2:"स्कूटर बुक करें",signinbtn:"साइन इन",addr:"पता",hphone:"हब फोन",map:"नक्शा",openmap:"मैप में खोलें",st_pending:"लंबित",st_confirmed:"पक्की",st_delivered:"सौंप दी गई",st_cancelled:"रद्द",cxdone:"बुकिंग रद्द हो गई।",st0:"शहर",st1:"स्कूटर",st2:"अकाउंट",st3:"बुकिंग",eb:"इलेक्ट्रिक स्कूटर",hero:"इलेक्ट्रिक चलाइए, आसानी से चुकाइए।",herosub:"आसान किस्तों पर लें या हफ्ते के किराये पर। नज़दीकी हब से पिकअप करें।",p1:"EMI या किराया",p2:"हब से पिकअप",p3:"KYC हब पर",agree:"अकाउंट बनाकर आप हमारे",tl:"नियम व शर्तें",and:"और",pl:"प्राइवेसी पॉलिसी",name:"पूरा नाम",phone:"मोबाइल नंबर",email:"ईमेल",pw:"पासवर्ड (कम से कम 6)",signup:"अकाउंट बनाएँ",signin:"मेरा अकाउंट पहले से है",tosignup:"नए हैं? अकाउंट बनाएँ",e_name:"अपना नाम डालें।",e_phone:"10 अंकों का मोबाइल नंबर डालें।",e_mail:"सही ईमेल डालें।",e_pw:"पासवर्ड कम से कम 6 अक्षर का हो।",chkmail:"अकाउंट बन गया। ईमेल से कन्फर्म करें, फिर साइन इन करें।",wait:"कृपया रुकें…",fail:"कुछ गड़बड़ हुई। फिर कोशिश करें।",loadfail:"डेटा नहीं मिला। इंटरनेट जाँचें।"});
 const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
 const S={mode:"up",name:"",phone:"",email:"",pw:"",busy:false,lang:"en",step:0,city:"",hub:"",type:"",model:"",pay:"monthly",down:0,tenure:9,aad:"",pan:"",f1:"",f2:"",ok:false,method:"upi",err:"",id:""};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -174,13 +204,14 @@ const scoot='<svg class="scoot" width="120" height="56" viewBox="0 0 120 56" fil
 const up=()=>S.type==="own"?(S.pay==="full"?mod().price:S.down):mod().dep+mod().rent;
 function planLabel(){const m=mod();return S.type==="own"?(S.pay==="full"?t("full"):t("monthly")+" · "+S.tenure+" "+t("months")+" · "+R(emi(m,S.down,S.tenure))+t("mo")):t("rent")+" · "+R(m.rent)+t("wk")}
 let HD=0;
-function go(n,replace){S.step=n;S.err="";S.note="";
- try{if(replace){history.replaceState({s:n,d:HD},"")}else{HD++;history.pushState({s:n,d:HD},"")}}catch(x){}
- render();window.scrollTo(0,0)}
-function goBack(){if(HD>0){history.back()}else{S.step=Math.max(0,S.step-1);S.err="";S.note="";try{history.replaceState({s:S.step,d:0},"")}catch(x){}render();window.scrollTo(0,0)}}
+function go(n,replace){S.step=n;S.err="";S.note="";pushNav({s:n,tab:"home",sub:"",d:HD},!!replace);render();window.scrollTo(0,0)}
+function goBack(){const prev=HST[HD-1];
+ if(HD>0&&prev&&prev.tab==="home"&&!prev.sub&&prev.s===S.step-1){history.back()}
+ else{S.step=Math.max(0,S.step-1);S.err="";S.note="";pushNav({s:S.step,tab:"home",sub:"",d:HD},true);render();window.scrollTo(0,0)}}
 window.addEventListener("popstate",function(e){
  var sh=document.getElementById("sheet");if(sh&&!sh.hidden){sh.hidden=true;return}
- var st=e.state||{s:0,d:0};HD=st.d||0;S.step=st.s||0;S.my=!!st.my;S.err="";S.note="";S.cx="";S.del=0;S.rec=false;render();window.scrollTo(0,0)});
+ var st=e.state||{s:0,d:0,tab:"home",sub:""};HD=st.d||0;HST.length=HD+1;HST[HD]=st;
+ S.step=st.s||0;S.tab=st.tab||"home";S.sub=st.sub||"";S.svc=null;S.err="";S.note="";S.cx="";S.del=0;S.rec=false;render();window.scrollTo(0,0);ensureData()});
 function set(k,v,r=true){S[k]=v;if(k==="city")S.hub="";if(k==="model"){const m=mod();S.down=downs(m)[0];if(!tenures().includes(S.tenure))S.tenure=tenures()[0]}if(r)render()}
 async function next(){
  if(S.busy)return;
@@ -237,16 +268,15 @@ async function load(){
  let resumeMy=false;
  try{
   const raw=localStorage.getItem("ve_flow");
-  if(raw){localStorage.removeItem("ve_flow");const f=JSON.parse(raw);if(f&&Date.now()-f.t<1800000&&g.data&&g.data.session){Object.assign(S,f.s);resumeMy=!!f.my}}
+  if(raw){localStorage.removeItem("ve_flow");const f=JSON.parse(raw);if(f&&Date.now()-f.t<1800000&&g.data&&g.data.session){Object.assign(S,f.s);if(f.tab){S.tab=f.tab;S.sub=f.sub||""}}}
   if(g.data&&g.data.session){S.user=g.data.session.user;prefill(S.user)}
  }catch(x){}
- try{history.replaceState({s:S.step,d:0,my:false},"")}catch(x){}
- render();if(resumeMy)openMy();
+ try{HST=[{s:S.step,d:0,tab:S.tab,sub:S.sub||""}];HD=0;history.replaceState(HST[0],"")}catch(x){}
+ render();ensureData();
  /* app shortcuts: ?go=my and ?go=help */
  const go2=new URLSearchParams(location.search).get("go");
- if(go2){try{history.replaceState(history.state,"",location.pathname)}catch(x){}
-  window.hideIntro&&window.hideIntro();if(go2==="my"&&!resumeMy)openMy();else if(go2==="help")openHelp()}
- setTimeout(function(){window.hideIntro&&window.hideIntro()},Math.max(0,1500-(Date.now()-(window.__introT||0))))}
+ if(go2==="my")openMy();else if(go2==="help")openHelp();
+ setTimeout(function(){window.hideIntro&&window.hideIntro()},Math.max(0,1500-(Date.now()-(window.__introT||0))));checkUpdate()}
 function fail(k){S.err=t(k);render();return}
 function ready(){if(S.step===0)return S.city&&S.hub&&S.type;if(S.step===1)return !!S.model;return true}
 function view(){
@@ -285,43 +315,31 @@ function viewBody(){
 }
 function render(){
  if(S.rec){return renderRec()}
- if(S.my){return renderMy()}
+ if(S.tab&&S.tab!=="home"){return renderTab()}
+ document.body.classList.remove("nofoot");
  $("#bar").style.display="";
  $("#app").innerHTML=view();$("#app").dataset.s=S.step;
  $("#bar").innerHTML=[0,1,2,3].map(i=>`<li class="${i<S.step?"dn":i===S.step?"on":""}"><i>${i<S.step?"✓":i+1}</i>${t("st"+i)}</li>`).join("");$("#bar").style.display=S.step>3?"none":"flex";
  const last=S.step===4,lbl=S.step===3?t("book"):last?t("again"):t("next");
  $("#foot").firstElementChild.innerHTML=(S.step>0&&!last?`<button class="back" onclick="goBack()" aria-label="Back">←</button>`:"")+`<button class="cta" ${ready()&&!S.busy?"":"disabled"} onclick="${last?"reset()":"next()"}">${lbl}</button>`;
- document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";$("#mb").textContent=t("mb");
+ document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";paintTabs();
 }
 function reset(){Object.assign(S,{step:0,city:"",hub:"",type:"",model:"",err:""});var k=HD;HD=0;render();window.scrollTo(0,0);if(k>0){try{history.go(-k)}catch(x){}}}
 const $=s=>document.querySelector(s);
-let installEvt=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
-window.addEventListener("appinstalled",()=>{installEvt=null});
-async function installApp(){const e=installEvt;if(!e)return;installEvt=null;closeHelp();e.prompt()}
 const digits=v=>String(v||"").replace(/\D/g,"");
 const waNum=v=>{const d=digits(v);return d.length===10?"91"+d:d};
 function openHelp(){
  const ph=digits(SET.support_phone),wa=waNum(SET.support_whatsapp),em=(SET.support_email||"").trim(),hr=(SET.support_hours||"").trim();
  const rows=(ph?`<a class="hl" href="tel:+${ph.length===10?"91"+ph:ph}"><i>☎</i><span>${t("callus")}<small>${esc(SET.support_phone)}</small></span></a>`:"")
   +(wa?`<a class="hl wa" href="https://wa.me/${wa}?text=${encodeURIComponent(t("wamsg"))}" target="_blank" rel="noopener"><i>✆</i><span>${t("wausb")}<small>${esc(SET.support_whatsapp)}</small></span></a>`:"")
-  +(installEvt?`<button class="hl" onclick="installApp()"><i>＋</i><span>${S.lang==="hi"?"होम स्क्रीन पर जोड़ें":"Add to home screen"}<small>${S.lang==="hi"?"ऐप की तरह खोलें":"Open VoltEase like an app"}</small></span></button>`:"")
-   +`<a class="hl" href="download.html"><i>⬇</i><span>${t("getapp")}<small>${t("getapps")}</small></span></a>`
+  +`<a class="hl" href="download.html"><i>⬇</i><span>${t("getapp")}<small>${t("getapps")}</small></span></a>`
   +(/^\S+@\S+\.\S+$/.test(em)?`<a class="hl" href="mailto:${esc(em)}"><i>✉</i><span>${t("mailus")}<small>${esc(em)}</small></span></a>`:"");
  $("#shB").innerHTML=`<h1 id="shT" style="font-size:21px">${t("helpT")}</h1><p class="sub" style="margin-bottom:14px">${t("helpS")}</p>${rows||`<p class="mut">${t("nohelp")}</p>`}${hr?`<p class="mut" style="margin:4px 0 12px">${esc(hr)}</p>`:""}<button class="btn2" style="width:100%;padding:12px" onclick="closeHelp()">${t("closeb")}</button>`;
- $("#sheet").hidden=false;try{history.pushState({s:S.step,d:HD,my:!!S.my,sheet:1},"")}catch(x){}
- addAdminLink()}
-/* Admin panel link: shown only to admins. Data itself is protected by RLS. */
-async function addAdminLink(){try{
- const u=(await SB.auth.getSession()).data.session?.user;if(!u)return;
- const r=await SB.from("admins").select("user_id").eq("user_id",u.id);
- if(!r.data||!r.data.length||$("#adm"))return;
- $("#shT").nextElementSibling.insertAdjacentHTML("afterend",`<a class="hl" id="adm" href="admin.html"><i>⚙</i><span>Admin panel<small>${S.lang==="hi"?"बुकिंग और कीमत संभालें":"Manage bookings and prices"}</small></span></a>`)
-}catch(x){}}
+ $("#sheet").hidden=false;try{history.pushState({s:S.step,d:HD,tab:S.tab,sub:S.sub||"",sheet:1},"")}catch(x){}}
 function closeHelp(){if(history.state&&history.state.sheet){history.back()}else{$("#sheet").hidden=true}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHelp()});
 const home=()=>location.origin+location.pathname;
-const redraw=()=>{S.rec?renderRec():S.my?renderMy():render()};
+const redraw=()=>{S.rec?renderRec():render()};
 async function sendReset(){
  const e=(S.email||"").trim().toLowerCase();
  if(!/^\S+@\S+\.\S+$/.test(e)){S.err=t("e_mail");return redraw()}
@@ -331,13 +349,13 @@ async function sendReset(){
 function renderRec(){
  $("#bar").style.display="none";$("#app").dataset.s="my";
  $("#app").innerHTML=`<h1>${t("newpw")}</h1><p class="sub">${t("newpws")}</p><label for="np1">${t("pw")}</label><input id="np1" type="password" autocomplete="new-password" oninput="S.np=this.value">${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<p style="margin-top:14px"><button class="cta" style="width:100%" onclick="saveNewPw()">${t("savepw")}</button></p>`;
- $("#foot").firstElementChild.innerHTML="";document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";$("#mb").textContent=t("mb")}
+ document.body.classList.add("nofoot");$("#foot").firstElementChild.innerHTML="";document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";paintTabs()}
 async function saveNewPw(){
  if((S.np||"").length<6){S.err=t("e_pw");return renderRec()}
  const r=await SB.auth.updateUser({password:S.np});
  if(r.error){S.err=r.error.message;return renderRec()}
  S.rec=false;S.np="";S.err="";try{history.replaceState(null,"",home())}catch(x){}
- S.note=t("pwdone");await openMy()}
+ S.note=t("pwdone");try{const g=await SB.auth.getSession();S.user=g.data.session?g.data.session.user:null;if(S.user)prefill(S.user)}catch(x){}S.tab="profile";S.sub="";S.mylist=null;render();ensureData()}
 const hasPw=()=>{const p=S.user&&S.user.app_metadata&&S.user.app_metadata.providers;return !p||p.includes("email")};
 function delView(){
  const err=S.err&&S.del?`<p class="err" role="alert">${esc(S.err)}</p>`:"";
@@ -364,7 +382,7 @@ async function undoDel(){
  if(r.error){S.err=r.error.message}else{S.dreq=null;S.note=t("delundone");S.err=""}renderMy()}
 function gBtn(){return SET.google_login==="on"?`<button class="gb" onclick="googleLogin()"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>${t("google")}</span></button><div class="or"><span>${t("or")}</span></div>`:""}
 async function googleLogin(){
- try{localStorage.setItem("ve_flow",JSON.stringify({t:Date.now(),my:!!S.my,s:{city:S.city,hub:S.hub,type:S.type,model:S.model,pay:S.pay,down:S.down,tenure:S.tenure,method:S.method,lang:S.lang,step:S.my?0:2}}))}catch(x){}
+ try{localStorage.setItem("ve_flow",JSON.stringify({t:Date.now(),tab:S.tab,sub:S.sub||"",s:{city:S.city,hub:S.hub,type:S.type,model:S.model,pay:S.pay,down:S.down,tenure:S.tenure,method:S.method,lang:S.lang,step:S.tab==="home"?2:S.step}}))}catch(x){}
  let r;try{r=await SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:home()}})}catch(x){r={error:x}}
  if(r&&r.error){S.err=t("e_gfail");redraw()}}
 function prefill(u){const m=(u&&u.user_metadata)||{};if(!S.name)S.name=m.name||m.full_name||"";if(!S.phone&&/^[0-9]{10}$/.test(m.phone||""))S.phone=m.phone}
@@ -375,49 +393,234 @@ function detView(){return `<h1>${t("s2")}</h1><p class="sub">${t("s2d")}</p>
  <label for="ph">${t("phone")}</label><input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="${esc(S.phone)}" oninput="S.phone=this.value">
  <p class="m" style="margin-top:14px;font-size:13px">${t("agree")} <a href="terms.html">${t("tl")}</a> ${t("and")} <a href="privacy.html">${t("pl")}</a>.</p>
  ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}`}
-async function openMy(){try{HD++;history.pushState({s:S.step,d:HD,my:true},"")}catch(x){}S.my=true;S.err="";S.cx="";S.mylist=null;const g=await SB.auth.getSession();S.user=g.data.session?g.data.session.user:null;if(S.user)await loadMy();else renderMy();window.scrollTo(0,0)}
-function closeMy(){if(history.state&&history.state.my){history.back()}else{S.my=false;S.cx="";render();window.scrollTo(0,0)}}
-async function loadMy(){
- const r=await SB.from("bookings").select("id,booking_code,status,plan_type,pay_mode,down_payment,tenure_months,monthly_emi,upfront_amount,created_at,hubs(city,name,address,phone,maps_url),scooter_models(name,is_refurbished)").order("created_at",{ascending:false});
- if(r.error){S.err=r.error.message;S.mylist=[]}else{S.mylist=r.data}
- try{const d=await SB.from("deletion_requests").select("execute_after").maybeSingle();S.dreq=d.data?d.data.execute_after:null}catch(x){S.dreq=null}
- renderMy()}
-async function myLogin(){
- const e=(S.email||"").trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e)||(S.pw||"").length<6){S.err=t("e_mail");return renderMy()}
- S.busy=true;S.err=t("wait");renderMy();
- const r=await SB.auth.signInWithPassword({email:e,password:S.pw});S.busy=false;
- if(r.error){S.err=r.error.message;return renderMy()}
- S.user=r.data.user;S.err="";await loadMy()}
-async function mySignOut(){await SB.auth.signOut();S.user=null;S.mylist=null;S.pw="";renderMy()}
-function askCancel(id){S.cx=id;renderMy()}
-async function doCancel(id){
- const r=await SB.from("bookings").update({status:"cancelled"}).eq("id",id);
- S.cx="";if(r.error){S.err=r.error.message}else{S.err="";S.note=t("cxdone")}await loadMy()}
-function myView(){
- if(!S.user)return `<h1>${t("mytitle")}</h1><p class="sub">${t("mysub")}</p>
- ${gBtn()} <label for="em">${t("email")}</label><input id="em" type="text" inputmode="email" autocapitalize="none" autocomplete="email" value="${esc(S.email||"")}" oninput="S.email=this.value">
- <label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="current-password" value="${esc(S.pw||"")}" oninput="S.pw=this.value">
- ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<p style="margin-top:14px"><button class="cta" style="width:100%" ${S.busy?"disabled":""} onclick="myLogin()">${t("signinbtn")}</button></p><p style="margin-top:10px"><button class="btn2" onclick="sendReset()">${t("forgot")}</button></p>${S.note?`<p class="m" style="color:var(--brand);font-weight:600;margin-top:10px">${esc(S.note)}</p>`:""}`;
- const L=S.mylist||[];
- return `<div style="display:flex;justify-content:space-between;align-items:center"><h1>${t("mytitle")}</h1><button class="btn2" onclick="mySignOut()">${t("signout")}</button></div>
- ${S.note?`<p class="m" style="color:var(--brand);font-weight:600">${esc(S.note)}</p>`:""}${S.err&&!S.del?`<p class="err" role="alert">${esc(S.err)}</p>`:""}
- ${S.dreq?delView():""}${L.length?L.map(b=>{const h=b.hubs||{},m=b.scooter_models||{};return `<div class="card" style="cursor:default"><div class="row"><b>${esc(b.booking_code)}</b><span class="pill ${esc(b.status)}">${t("st_"+b.status)}</span></div>
+const vcmp=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0};
+async function checkUpdate(){
+ try{
+  const q=new URLSearchParams(location.search).get("apk");if(q&&/^[0-9.]{1,12}$/.test(q))localStorage.setItem("ve_apk",q);
+  const cur=localStorage.getItem("ve_apk");if(!cur)return;
+  const r=await fetch("apk.json?c="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  if(!j.url||!j.version||vcmp(j.version,cur)<=0||localStorage.getItem("ve_upd_skip")===j.version)return;
+  const el=document.getElementById("upd");
+  el.innerHTML='<span></span><span style="display:flex;gap:6px;align-items:center"><a href="download.html"></a><button aria-label="Close">×</button></span>';
+  el.firstChild.textContent=t("updnew")+" ("+j.version+")";el.querySelector("a").textContent=t("updgo");
+  el.querySelector("button").onclick=function(){try{localStorage.setItem("ve_upd_skip",j.version)}catch(x){}el.hidden=true};
+  el.hidden=false;
+ }catch(e){}
+}
+const APP_VER="2.0";
+const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+rupee:'<path d="M7 5h10M7 9h10M7 5c6 0 6 8 0 8h-1l7 7"/>',
+gift:'<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8C9 8 8 4 10.5 4 12 4 12 8 12 8zM12 8c3 0 4-4 1.5-4C12 4 12 8 12 8z"/>',
+sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
+chev:'<path d="M9 6l6 6-6 6"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+list:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'};
+function ico(n,c){return `<svg viewBox="0 0 24 24" aria-hidden="true"${c?` class="${c}"`:""}>${IC[n]||""}</svg>`}
+let HST=[{s:0,d:0,tab:"home",sub:""}];
+function pushNav(st,replace){
+ try{if(replace){history.replaceState(st,"");HST[HD]=st}else{HD++;st.d=HD;HST[HD]=st;HST.length=HD+1;history.pushState(st,"")}}catch(x){}}
+function applyTheme(v){const r=document.documentElement;if(v==="light"||v==="dark")r.setAttribute("data-theme",v);else r.removeAttribute("data-theme");try{localStorage.setItem("ve_theme",v||"auto")}catch(x){}}
+function setLang(l){S.lang=l;try{localStorage.setItem("ve_lang_app",l)}catch(x){}render()}
+function paintTabs(){
+ const tb=$("#tabbar");if(!tb)return;
+ const L=[["home","home","tbHome"],["service","wrench","tbService"],["member","crown","tbMember"],["profile","user","tbProfile"]];
+ tb.innerHTML='<div class="in">'+L.map(x=>`<button class="${S.tab===x[0]?"on":""}" ${S.tab===x[0]?'aria-current="page"':""} onclick="openTab('${x[0]}')">${ico(x[1])}<span>${t(x[2])}</span></button>`).join("")+'</div>'}
+/* Admin panel row: only for admins. Data itself is protected by RLS. */
+async function checkAdmin(){
+ const id=S.user&&S.user.id;if(!id||S.admChk===id)return;S.admChk=id;
+ try{const r=await SB.from("admins").select("user_id").eq("user_id",id);
+  if(r.error){S.admChk="";return}
+  if(r.data&&r.data.length){S.adm=id;if(S.tab==="profile"&&!S.sub)render()}
+ }catch(x){S.admChk=""}}
+function ensureData(){
+ if(!S.user)return;
+ if(S.tab==="profile")checkAdmin();
+ if(S.tab==="profile"&&S.mylist==null)loadMy();
+ if(S.tab==="service"&&S.sub==="book"&&S.mylist==null)loadMy();
+ if(S.tab==="service"&&S.sub==="track"&&S.svlist==null)loadSvc()}
+function openTab(tb,sub){
+ sub=sub||"";
+ if(S.tab===tb&&(S.sub||"")===sub)return;
+ S.tab=tb;S.sub=sub;S.err="";S.note="";S.cx="";S.svc=null;S.del=0;
+ pushNav({s:S.step,tab:tb,sub:sub},false);
+ render();window.scrollTo(0,0);ensureData()}
+const openMy=()=>openTab("profile","bookings");
+function subBack(){
+ const prev=HST[HD-1];
+ if(HD>0&&prev&&prev.tab===S.tab&&!prev.sub)history.back();
+ else{S.sub="";S.svc=null;S.err="";pushNav({s:S.step,tab:S.tab,sub:"",d:HD},true);render();window.scrollTo(0,0)}}
+function subHead(title){return `<div class="subh"><button onclick="subBack()" aria-label="Back">${ico("chev")}</button><h1>${esc(title)}</h1></div>`}
+function rowBtn(icon,title,small,oc,cls){return `<button class="li ${cls||""}" onclick="${oc}"><span class="ic">${ico(icon)}</span><span><b>${title}</b>${small?`<small>${small}</small>`:""}</span><span class="ch">${ico("chev")}</span></button>`}
+function renderTab(){
+ $("#bar").style.display="none";$("#app").dataset.s="tab";
+ const tb=S.tab;$("#app").innerHTML=tb==="service"?serviceView():tb==="member"?memberView():profileView();
+ $("#foot").firstElementChild.innerHTML="";document.body.classList.add("nofoot");
+ document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";paintTabs()}
+function renderMy(){render()}
+/* ---------- sign in / sign up card (used by Service and Profile) ---------- */
+function authCard(title,sub){
+ const up=S.amode==="up";
+ return `<h1>${title}</h1><p class="sub">${sub}</p>${gBtn()}
+ ${up?`<label for="nm">${t("name")}</label><input id="nm" type="text" maxlength="80" autocomplete="name" value="${esc(S.name)}" oninput="S.name=this.value">
+ <label for="ph">${t("phone")}</label><input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="${esc(S.phone)}" oninput="S.phone=this.value">`:""}
+ <label for="em">${t("email")}</label><input id="em" type="text" inputmode="email" autocapitalize="none" autocomplete="email" value="${esc(S.email||"")}" oninput="S.email=this.value">
+ <label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="${up?"new-password":"current-password"}" value="${esc(S.pw||"")}" oninput="S.pw=this.value">
+ ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}${S.note?`<p class="m" style="color:var(--brand);font-weight:600">${esc(S.note)}</p>`:""}
+ <p style="margin-top:14px"><button class="cta" style="width:100%" ${S.busy?"disabled":""} onclick="authGo()">${up?t("signup"):t("signinbtn")}</button></p>
+ <p style="margin-top:10px"><button class="btn2" onclick="S.amode='${up?"in":"up"}';S.err='';render()">${up?t("signin"):t("tosignup")}</button>${up?"":` <button class="btn2" onclick="sendReset()">${t("forgot")}</button>`}</p>
+ <p class="m" style="margin-top:12px;font-size:13px">${t("agree")} <a href="terms.html">${t("tl")}</a> ${t("and")} <a href="privacy.html">${t("pl")}</a>.</p>`}
+async function authGo(){
+ const e=(S.email||"").trim().toLowerCase(),up=S.amode==="up";
+ if(up){if((S.name||"").trim().length<2){S.err=t("e_name");return render()}if(!/^[0-9]{10}$/.test(S.phone||"")){S.err=t("e_phone");return render()}}
+ if(!/^\S+@\S+\.\S+$/.test(e)){S.err=t("e_mail");return render()}
+ if((S.pw||"").length<6){S.err=t("e_pw");return render()}
+ S.busy=true;S.err=t("wait");render();
+ try{
+  let r;
+  if(up){r=await SB.auth.signUp({email:e,password:S.pw,options:{data:{name:S.name.trim(),phone:S.phone}}});
+   if(!r.error&&!r.data.session)r=await SB.auth.signInWithPassword({email:e,password:S.pw})}
+  else r=await SB.auth.signInWithPassword({email:e,password:S.pw});
+  S.busy=false;if(r.error){S.err=r.error.message;return render()}
+  S.user=r.data.user;prefill(S.user);S.err="";S.pw="";S.mylist=null;S.svlist=null;render();ensureData();loadMy()
+ }catch(x){S.busy=false;S.err=t("fail");render()}}
+async function logout(){try{await SB.auth.signOut()}catch(x){}S.user=null;S.name="";S.phone="";S.mylist=null;S.svlist=null;S.dreq=null;S.pw="";S.sub="";S.note="";S.err="";render()}
+/* ---------- Service tab ---------- */
+function callSupport(){const ph=digits(SET.support_phone);if(ph)location.href="tel:+"+(ph.length===10?"91"+ph:ph);else openHelp()}
+function serviceView(){
+ const sb=S.sub||"";
+ if(sb===""){return `<div class="svh">${ico("wrench")}</div><h1>${t("svT")}</h1><p class="sub">${t("svS")}</p>
+  ${rowBtn("cal",t("sv1"),t("sv1d"),"openTab('service','book')")}${rowBtn("alert",t("sv2"),t("sv2d"),"openTab('service','repair')")}${rowBtn("help",t("sv3"),t("sv3d"),"openTab('service','breakdown')")}${rowBtn("pin",t("sv4"),t("sv4d"),"openTab('service','track')")}
+  <p style="margin-top:16px"><button class="cta" style="width:100%" onclick="callSupport()">☎ ${t("callsup")}</button></p>`}
+ const titles={book:t("sv1"),repair:t("sv2"),breakdown:t("sv3"),track:t("sv4")};
+ if(!S.user)return subHead(titles[sb]||t("svT"))+authCard(t("needlogin"),t("needloginS"));
+ if(sb==="track")return subHead(t("sv4"))+trackHtml();
+ return subHead(titles[sb]||t("svT"))+svcForm(sb)}
+const CATS=["battery","charging","brakes","tyre","motor","other"];
+function svcForm(kind){
+ const f=S.svc=S.svc||{};
+ if(f.done)return `<div class="done" style="padding-top:8px"><div class="ok" aria-hidden="true">✓</div><h1>${t("rdone")}</h1><p class="sub">${t("rdoneS")}</p><div class="id">${esc(f.done)}</div><p><button class="cta" style="width:100%" onclick="S.svc=null;openTab('service','track')">${t("viewtrack")}</button></p></div>`;
+ const needP=!/^[0-9]{10}$/.test(S.phone||"")||(S.name||"").trim().length<2;
+ const who=needP?`<label for="nm">${t("name")}</label><input id="nm" type="text" maxlength="80" value="${esc(S.name)}" oninput="S.name=this.value"><label for="ph">${t("phone")}</label><input id="ph" type="tel" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" oninput="S.phone=this.value">`:"";
+ let body="";
+ if(kind==="book"){
+  const bl=(S.mylist||[]).filter(b=>b.status!=="cancelled");
+  body=`<label for="bk">${t("rel")}</label><select id="bk" onchange="S.svc.bk=this.value"><option value="">${t("nobook")}</option>${bl.map(b=>`<option value="${esc(b.id)}" ${f.bk===b.id?"selected":""}>${esc(b.booking_code)} · ${esc((b.scooter_models||{}).name||"")}</option>`).join("")}</select>
+  <label for="dt">${t("pdate")}</label><input id="dt" type="date" min="${new Date().toISOString().slice(0,10)}" value="${esc(f.date||"")}" onchange="S.svc.date=this.value">
+  <label for="dd">${t("note2")}</label><textarea id="dd" maxlength="500" rows="3" oninput="S.svc.det=this.value">${esc(f.det||"")}</textarea>`}
+ else if(kind==="repair"){
+  body=`<div class="lbl">${t("cat")}</div><div class="chips">${CATS.map(c=>`<button class="chip ${f.cat===c?"sel":""}" onclick="S.svc.cat='${c}';render()">${t("c_"+c)}</button>`).join("")}</div>
+  <label for="dd">${t("descr")}</label><textarea id="dd" maxlength="500" rows="4" oninput="S.svc.det=this.value">${esc(f.det||"")}</textarea>`}
+ else{
+  body=`<button class="cta" style="width:100%;margin-bottom:6px" onclick="callSupport()">☎ ${t("callnow")}</button>
+  <label for="lc">${t("loc")}</label><textarea id="lc" maxlength="200" rows="2" oninput="S.svc.loc=this.value">${esc(f.loc||"")}</textarea>
+  <label for="dd">${t("note2")}</label><textarea id="dd" maxlength="500" rows="3" oninput="S.svc.det=this.value">${esc(f.det||"")}</textarea>`}
+ return `${who}${body}${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<p style="margin-top:16px"><button class="cta" style="width:100%" ${S.busy?"disabled":""} onclick="svcSubmit('${kind}')">${t("submit")}</button></p>`}
+async function svcSubmit(kind){
+ const f=S.svc=S.svc||{};
+ if(!/^[0-9]{10}$/.test(S.phone||"")){S.err=t("e_phone");return render()}
+ if((S.name||"").trim().length<2){S.err=t("e_name");return render()}
+ const row={request_code:"SV"+Math.random().toString(36).slice(2,8).toUpperCase(),customer_name:S.name.trim(),phone:S.phone,kind:kind==="book"?"service":kind};
+ const det=(f.det||"").trim();if(det)row.details=det;
+ if(kind==="book"){if(!f.date){S.err=t("e_date");return render()}row.preferred_date=f.date;if(f.bk)row.booking_id=f.bk}
+ if(kind==="repair"){if(!f.cat){S.err=t("e_cat");return render()}if(det.length<10){S.err=t("e_desc");return render()}row.category=f.cat}
+ if(kind==="breakdown"){const lc=(f.loc||"").trim();if(lc.length<5){S.err=t("e_loc");return render()}row.location_text=lc}
+ S.busy=true;S.err="";render();
+ try{const r=await SB.from("service_requests").insert(row);S.busy=false;
+  if(r.error){S.err=r.error.message;return render()}
+  try{SB.auth.updateUser({data:{name:S.name.trim(),phone:S.phone}})}catch(x){}
+  S.svc={done:row.request_code};S.svlist=null;render()
+ }catch(x){S.busy=false;S.err=t("fail");render()}}
+async function loadSvc(){
+ const r=await SB.from("service_requests").select("id,request_code,kind,category,status,details,location_text,preferred_date,created_at").order("created_at",{ascending:false});
+ if(r.error){S.err=r.error.message;S.svlist=[]}else{S.svlist=r.data}render()}
+function svcAsk(id){S.cxs=id;render()}
+async function svcCancel(id){
+ const r=await SB.from("service_requests").update({status:"cancelled"}).eq("id",id);S.cxs="";
+ if(r.error)S.err=r.error.message;else S.err="";await loadSvc()}
+function trackHtml(){
+ const L=S.svlist;
+ if(L===null||L===undefined)return `<p class="mut">${t("wait")}</p>`;
+ if(!L.length)return `<p class="mut">${t("norq")}</p>`;
+ return (S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:"")+L.map(x=>`<div class="card" style="cursor:default"><div class="row"><b>${esc(x.request_code)}</b><span class="pill ${x.status==="done"?"delivered":x.status==="in_progress"?"confirmed":x.status}">${t("rs_"+x.status)}</span></div>
+  <div style="margin-top:4px">${t("k_"+x.kind)}${x.category?" · "+t("c_"+x.category):""}</div>
+  ${x.preferred_date?`<div class="mut">${t("pdate")}: ${esc(x.preferred_date)}</div>`:""}${x.location_text?`<div class="mut">${esc(x.location_text)}</div>`:""}${x.details?`<div class="mut">${esc(x.details)}</div>`:""}
+  <div class="mut">${esc(new Date(x.created_at).toLocaleDateString("en-IN"))}</div>
+  ${x.status==="open"?(S.cxs===x.id?`<div class="cx"><b>${t("sure2")}</b><div class="acts"><button class="btn2" onclick="svcCancel('${esc(x.id)}')">${t("yescx")}</button><button class="btn2" onclick="svcAsk('')">${t("nocx")}</button></div></div>`:`<p style="margin:10px 0 0"><button class="btn2" onclick="svcAsk('${esc(x.id)}')">${t("cancelrq")}</button></p>`):""}</div>`).join("")}
+/* ---------- Membership tab ---------- */
+function soonHtml(icon){return `<div class="soon"><div class="soonic">${ico(icon)}</div><h2>${t("soonT")}</h2><p class="sub" style="margin:6px auto 0;max-width:300px">${t("soonD")}</p></div>`}
+function memberView(){return `<h1>${t("mbT")}</h1><p class="sub">${t("mbD")}</p>${soonHtml("crown")}`}
+/* ---------- Profile tab ---------- */
+function profileView(){
+ if(!S.user)return authCard(t("pfT"),t("signinpfs"));
+ const sb=S.sub||"";
+ if(sb==="bookings")return subHead(t("pf1"))+bookingsHtml();
+ if(sb==="docs")return subHead(t("pf2"))+docsHtml();
+ if(sb==="pay")return subHead(t("pf3"))+payHtml();
+ if(sb==="rewards")return subHead(t("pf4"))+soonHtml("gift");
+ if(sb==="settings")return subHead(t("pf5"))+settingsHtml();
+ if(sb==="about")return subHead(t("pf7"))+aboutHtml();
+ const nm=(S.name||"").trim()||String(S.user.email||"").split("@")[0]||"VoltEase";
+ const ph=/^[0-9]{10}$/.test(S.phone||"")?"+91 "+S.phone.slice(0,5)+" "+S.phone.slice(5):"";
+ return `<div class="pfh"><div class="av">${esc((nm[0]||"V").toUpperCase())}</div><b>${esc(nm)}</b>${ph?`<span>${ph}</span>`:""}<span>${esc(S.user.email||"")}</span></div>
+ ${S.note?`<p class="m" style="color:var(--brand);font-weight:600">${esc(S.note)}</p>`:""}${S.dreq?delView():""}
+ ${S.adm===S.user.id?rowBtn("sliders",S.lang==="hi"?"एडमिन पैनल":"Admin panel",S.lang==="hi"?"बुकिंग और कीमत संभालें":"Manage bookings and prices","location.href='admin.html'"):""}
+ ${rowBtn("list",t("pf1"),"","openTab('profile','bookings')")}${rowBtn("doc",t("pf2"),"","openTab('profile','docs')")}${rowBtn("rupee",t("pf3"),"","openTab('profile','pay')")}${rowBtn("gift",t("pf4"),"","openTab('profile','rewards')")}${rowBtn("sliders",t("pf5"),"","openTab('profile','settings')")}${rowBtn("help",t("pf6"),"","openHelp()")}${rowBtn("info",t("pf7"),"","openTab('profile','about')")}
+ <button class="li danger" onclick="logout()"><span class="ic">${ico("logout")}</span><span><b>${t("pf8")}</b></span><span class="ch">${ico("chev")}</span></button>`}
+function bookingsHtml(){
+ const L=S.mylist;
+ return `${S.note?`<p class="m" style="color:var(--brand);font-weight:600">${esc(S.note)}</p>`:""}${S.err&&!S.del?`<p class="err" role="alert">${esc(S.err)}</p>`:""}`+
+ (L==null?`<p class="mut">${t("wait")}</p>`:!L.length?`<p class="mut">${t("nobk")}</p>`:L.map(b=>{const h=b.hubs||{},m=b.scooter_models||{};return `<div class="card" style="cursor:default"><div class="row"><b>${esc(b.booking_code)}</b><span class="pill ${esc(b.status)}">${t("st_"+b.status)}</span></div>
  <div style="margin-top:4px">${esc(m.name||"")}${m.is_refurbished?" ("+t("refurb")+")":""}</div>
  <div class="mut">${esc(h.name||"")}${h.city?", "+esc(h.city):""}</div>
  <div class="mut">${b.plan_type==="own"?(b.pay_mode==="full"?t("full"):t("monthly")+" · "+esc(b.tenure_months)+" "+t("months")+" · "+R(b.monthly_emi)+t("mo")):t("rent")} · ${t("due")} ${R(b.upfront_amount)}</div>
  <div class="mut">${esc(new Date(b.created_at).toLocaleDateString("en-IN"))}</div>
- ${(b.status==="pending"||b.status==="confirmed")?(S.cx===b.id?`<div class="cx"><b>${t("sure")}</b><div class="acts"><button class="btn2" onclick="doCancel('${esc(b.id)}')">${t("yescx")}</button><button class="btn2" onclick="askCancel('')">${t("nocx")}</button></div></div>`:`<p style="margin:10px 0 0"><button class="btn2" onclick="askCancel('${esc(b.id)}')">${t("cancelbk")}</button></p>`):""}</div>`}).join(""):`<p class="mut">${S.mylist===null?t("wait"):t("nobk")}</p>`}${S.dreq?"":delView()}`;
-}
-function renderMy(){
- $("#app").innerHTML=myView();$("#app").dataset.s="my";$("#bar").style.display="none";
- $("#foot").firstElementChild.innerHTML=`<button class="cta" onclick="closeMy()">${t("back2")}</button>`;
- document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";$("#mb").textContent=t("mb")}
-document.getElementById("lang").onclick=()=>{S.lang=S.lang==="en"?"hi":"en";render()};
-document.getElementById("mb").onclick=openMy;
+ ${(b.status==="pending"||b.status==="confirmed")?(S.cx===b.id?`<div class="cx"><b>${t("sure")}</b><div class="acts"><button class="btn2" onclick="doCancel('${esc(b.id)}')">${t("yescx")}</button><button class="btn2" onclick="askCancel('')">${t("nocx")}</button></div></div>`:`<p style="margin:10px 0 0"><button class="btn2" onclick="askCancel('${esc(b.id)}')">${t("cancelbk")}</button></p>`):""}</div>`}).join(""))}
+function docsHtml(){return `<div class="card" style="cursor:default"><div class="row"><b>${t("docsH")}</b><span class="pill">${t("docsC")}</span></div><p class="mut" style="margin:8px 0 0">${t("docsD")}</p></div>`}
+function payHtml(){
+ const L=S.mylist;
+ return `<p class="mut" style="margin:0 0 12px">${t("payNote")}</p>`+(L==null?`<p class="mut">${t("wait")}</p>`:!L.length?`<p class="mut">${t("nopay")}</p>`:L.map(b=>`<div class="card" style="cursor:default"><div class="row"><b>${esc(b.booking_code)}</b><span class="price">${R(b.upfront_amount)}</span></div>
+ <div class="mut">${t("payvia")} · ${b.pay_method==="hub"?t("athub"):t("upi")}</div>
+ <div class="mut">${b.plan_type==="own"?(b.pay_mode==="full"?t("full"):t("monthly")+" · "+R(b.monthly_emi)+t("mo")+" × "+esc(b.tenure_months)):t("rent")}</div>
+ <div class="mut">${esc(new Date(b.created_at).toLocaleDateString("en-IN"))} · ${t("st_"+b.status)}</div></div>`).join(""))}
+function settingsHtml(){
+ const th=(()=>{try{return localStorage.getItem("ve_theme")||"auto"}catch(x){return"auto"}})();
+ return `<div class="lbl">${t("langL")}</div><div class="chips"><button class="chip ${S.lang==="en"?"sel":""}" onclick="setLang('en')">English</button><button class="chip ${S.lang==="hi"?"sel":""}" onclick="setLang('hi')">हिंदी</button></div>
+ <div class="lbl">${t("themeL")}</div><div class="chips">${["auto","light","dark"].map(v=>`<button class="chip ${th===v?"sel":""}" onclick="applyTheme('${v}');render()">${t("th_"+v)}</button>`).join("")}</div>
+ <div class="lbl">${t("acctL")}</div>${S.dreq?delView():delView()}`}
+function aboutHtml(){
+ let apk="";try{apk=localStorage.getItem("ve_apk")||""}catch(x){}
+ return `<div class="pfh"><div class="av" style="font-size:30px">V</div><b>VoltEase</b><span>${t("abD")}</span></div>
+ <div class="panel"><table class="sum"><tr><td>${t("abW")}</td><td>${APP_VER}</td></tr>${apk?`<tr><td>${t("abV")}</td><td>${esc(apk)}</td></tr>`:""}</table></div>
+ <p style="margin-top:16px"><a href="privacy.html">${t("pl")}</a> · <a href="terms.html">${t("tl")}</a></p>`}
+
+async function loadMy(){
+ const r=await SB.from("bookings").select("id,booking_code,status,plan_type,pay_mode,pay_method,down_payment,tenure_months,monthly_emi,upfront_amount,created_at,hubs(city,name,address,phone,maps_url),scooter_models(name,is_refurbished)").order("created_at",{ascending:false});
+ if(r.error){S.err=r.error.message;S.mylist=[]}else{S.mylist=r.data}
+ try{const d=await SB.from("deletion_requests").select("execute_after").maybeSingle();S.dreq=d.data?d.data.execute_after:null}catch(x){S.dreq=null}
+ render()}
+function askCancel(id){S.cx=id;render()}
+async function doCancel(id){
+ const r=await SB.from("bookings").update({status:"cancelled"}).eq("id",id);
+ S.cx="";if(r.error){S.err=r.error.message}else{S.err="";S.note=t("cxdone")}await loadMy()}
+document.getElementById("lang").onclick=()=>setLang(S.lang==="en"?"hi":"en");
 document.getElementById("hp").onclick=openHelp;
 SB.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){S.rec=true;S.my=false;S.err="";S.note="";renderRec()}});
-try{history.replaceState({s:0,d:0},"")}catch(x){}
+S.tab="home";S.sub="";S.amode="in";
+try{const l=localStorage.getItem("ve_lang_app");if(l==="hi"||l==="en")S.lang=l;applyTheme(localStorage.getItem("ve_theme")||"auto")}catch(e){}
+try{history.replaceState({s:0,d:0,tab:"home",sub:""},"")}catch(x){}
 render();load();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
