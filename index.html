@@ -408,7 +408,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="2.4";
+const APP_VER="2.6";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -496,9 +496,58 @@ function scootersHtml(){
   const plan=b.plan_type==="rent"?L2("Rental","किराया"):L2("Owned","अपनी")+(b.monthly_emi?` · EMI ₹${Number(b.monthly_emi).toLocaleString("en-IN")} × ${b.tenure_months}`:"");
   const hist=sv.map(x=>`<br><small>${esc(new Date(x.created_at).toLocaleDateString("en-IN"))} · ${esc(x.category)} · ${esc(String(x.status).replace("_"," "))}</small>`).join("");
   return `<div class="li" style="display:block;text-align:left"><b>${esc((b.scooter_models||{}).name||"VoltEase")}</b><br><small>${esc(b.booking_code)} · ${plan}</small><br><small>${esc(h.name||"")}, ${esc(h.city||"")}</small>${(S.war||{})[b.id]?`<br><small>${L2("Warranty until","वारंटी")} ${esc(new Date(S.war[b.id]).toLocaleDateString("en-IN"))}</small>`:""}<br><br><b>${L2("Service history","सर्विस हिस्ट्री")}</b>${hist||`<br><small>${S.svlist==null?t("wait"):L2("No service yet.","अभी कोई सर्विस नहीं।")}</small>`}</div>`}).join("")}
+/* Push notifications: permission is asked only when the user taps the button */
+const pushOk=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const b64=v=>Uint8Array.from(atob((v+"=".repeat((4-v.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const curSub=async()=>(await (await navigator.serviceWorker.ready).pushManager.getSubscription());
+async function saveSub(sub,offers){const j=sub.toJSON();const r=await SB.rpc("save_push",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_offers:offers});if(r.error)throw r.error}
+async function loadPush(){
+ const id=S.user&&S.user.id;if(!id||S.pushChk===id||!pushOk())return;S.pushChk=id;S.push=false;S.offers=true;
+ try{const sub=await curSub();if(!sub)return;
+  const r=await SB.from("push_subscriptions").select("offers").eq("endpoint",sub.endpoint);
+  if(r.data&&r.data.length){S.push=true;S.offers=r.data[0].offers;if(S.tab==="profile"&&!S.sub)render()}
+ }catch(x){S.pushChk=""}}
+async function pushOn(){
+ try{localStorage.removeItem("ve_push_off")}catch(x){}
+ try{
+  if(await Notification.requestPermission()!=="granted"){S.note=L2("Allow notifications in phone settings.","फोन सेटिंग में नोटिफिकेशन चालू करें।");return render()}
+  const k=await SB.functions.invoke("push",{body:{action:"publickey"}});if(k.error||!k.data.key)throw 1;
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.data.key)});
+  await saveSub(sub,true);S.push=true;S.offers=true;S.note="";
+ }catch(x){S.note=L2("Could not turn on notifications. Try again.","नोटिफिकेशन चालू नहीं हुआ। दोबारा कोशिश करें।")}
+ render()}
+async function pushOff(){
+ try{localStorage.setItem("ve_push_off","1")}catch(x){}
+ try{const sub=await curSub();if(sub){await SB.from("push_subscriptions").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}}catch(x){}
+ S.push=false;render()}
+async function pushOffers(){
+ try{const sub=await curSub();await saveSub(sub,!S.offers);S.offers=!S.offers}catch(x){}render()}
+/* First time after login: on by default. The phone still needs one "Allow" tap. */
+async function autoPush(){
+ const id=S.user&&S.user.id;if(!id||!pushOk()||S.autoChk===id)return;S.autoChk=id;
+ try{
+  if(localStorage.getItem("ve_push_off")||Notification.permission==="denied")return;
+  if(Notification.permission==="granted"){
+   const sub=await curSub();
+   if(sub){const r=await SB.from("push_subscriptions").select("offers").eq("endpoint",sub.endpoint);if(r.data&&r.data.length)return}
+   return pushOn()}
+  if(localStorage.getItem("ve_push_later")||document.getElementById("pushAsk"))return;
+  const d=document.createElement("div");d.id="pushAsk";
+  d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:#04181D;color:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)";
+  d.innerHTML=`<b>${L2("Get booking updates and offers","बुकिंग की खबर और ऑफ़र पाएँ")}</b><div style="display:flex;gap:10px;margin-top:10px"><button id="paY" style="flex:1;border:0;border-radius:12px;padding:12px;background:#087887;color:#fff;font:700 15px inherit">${L2("Allow","चालू करें")}</button><button id="paN" style="border:0;background:none;color:#cfe;padding:12px">${L2("Later","बाद में")}</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector("#paY").onclick=()=>{d.remove();pushOn()};
+  d.querySelector("#paN").onclick=()=>{d.remove();try{localStorage.setItem("ve_push_later","1")}catch(x){}};
+ }catch(x){}}
+function pushHtml(){
+ if(!pushOk())return "";
+ if(!S.push)return rowBtn("sliders",L2("Turn on notifications","नोटिफिकेशन चालू करें"),L2("Booking and service updates","बुकिंग और सर्विस की खबर"),"pushOn()");
+ return rowBtn("sliders",L2("Notifications are ON","नोटिफिकेशन चालू है"),L2("Tap to turn off","बंद करने के लिए दबाएँ"),"pushOff()")+rowBtn("sliders",S.offers?L2("Offers and greetings: ON","ऑफ़र और बधाई: चालू"):L2("Offers and greetings: OFF","ऑफ़र और बधाई: बंद"),"","pushOffers()")}
 function ensureData(){
  if(!S.user)return;
- if(S.tab==="profile"){checkAdmin();loadAvatar();loadVid();if(S.sub==="scooters"){if(S.svlist==null)loadSvc();loadWar()}}
+ autoPush();
+ if(S.tab==="profile"){checkAdmin();loadAvatar();loadVid();loadPush();if(S.sub==="scooters"){if(S.svlist==null)loadSvc();loadWar()}}
  if(S.tab==="profile"&&S.mylist==null)loadMy();
  if(S.tab==="service"&&S.sub==="book"&&S.mylist==null)loadMy();
  if(S.tab==="service"&&S.sub==="track"&&S.svlist==null)loadSvc()}
@@ -547,7 +596,7 @@ async function authGo(){
   S.busy=false;if(r.error){S.err=r.error.message;return render()}
   S.user=r.data.user;prefill(S.user);S.err="";S.pw="";S.mylist=null;S.svlist=null;render();ensureData();loadMy()
  }catch(x){S.busy=false;S.err=t("fail");render()}}
-async function logout(){S.war={};S.vid="";S.vidChk="";S.avUrl="";S.avChk="";try{await SB.auth.signOut()}catch(x){}S.user=null;S.name="";S.phone="";S.mylist=null;S.svlist=null;S.dreq=null;S.pw="";S.sub="";S.note="";S.err="";render()}
+async function logout(){S.autoChk="";const pa=document.getElementById("pushAsk");if(pa)pa.remove();try{if(pushOk()){const x=await curSub();if(x){await SB.from("push_subscriptions").delete().eq("endpoint",x.endpoint);await x.unsubscribe()}}}catch(e){}S.push=false;S.pushChk="";S.war={};S.vid="";S.vidChk="";S.avUrl="";S.avChk="";try{await SB.auth.signOut()}catch(x){}S.user=null;S.name="";S.phone="";S.mylist=null;S.svlist=null;S.dreq=null;S.pw="";S.sub="";S.note="";S.err="";render()}
 /* ---------- Service tab ---------- */
 function callSupport(){const ph=digits(SET.support_phone);if(ph)location.href="tel:+"+(ph.length===10?"91"+ph:ph);else openHelp()}
 function serviceView(){
@@ -629,6 +678,7 @@ function profileView(){
  return `<div class="pfh"><label class="av" style="cursor:pointer;overflow:hidden" aria-label="${S.lang==="hi"?"फोटो बदलें":"Change photo"}">${S.avUrl?`<img src="${S.avUrl}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc((nm[0]||"V").toUpperCase())}<input type="file" accept="image/*" hidden onchange="setAvatar(this)"></label><span style="margin-bottom:8px">${S.lang==="hi"?"फोटो लगाने के लिए गोले पर दबाएँ":"Tap the circle to add a photo"}${S.avUrl?` · <a href="#" onclick="removeAvatar();return false">${S.lang==="hi"?"हटाएँ":"Remove"}</a>`:""}</span><b>${esc(nm)}</b>${ph?`<span>${ph}</span>`:""}<span>${esc(S.user.email||"")}</span></div>
  ${S.note?`<p class="m" style="color:var(--brand);font-weight:600">${esc(S.note)}</p>`:""}${S.dreq?delView():""}
  ${vidHtml()}
+ ${pushHtml()}
  ${S.adm===S.user.id?rowBtn("sliders",S.lang==="hi"?"एडमिन पैनल":"Admin panel",S.lang==="hi"?"बुकिंग और कीमत संभालें":"Manage bookings and prices","location.href='admin.html'"):""}
  ${rowBtn("list",L2("My Scooters","मेरी स्कूटर"),"","openTab('profile','scooters')")}${rowBtn("list",t("pf1"),"","openTab('profile','bookings')")}${rowBtn("doc",t("pf2"),"","openTab('profile','docs')")}${rowBtn("rupee",t("pf3"),"","openTab('profile','pay')")}${rowBtn("gift",t("pf4"),"","openTab('profile','rewards')")}${rowBtn("sliders",t("pf5"),"","openTab('profile','settings')")}${rowBtn("help",t("pf6"),"","openHelp()")}${rowBtn("info",t("pf7"),"","openTab('profile','about')")}
  <button class="li danger" onclick="logout()"><span class="ic">${ico("logout")}</span><span><b>${t("pf8")}</b></span><span class="ch">${ico("chev")}</span></button>`}
