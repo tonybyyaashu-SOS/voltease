@@ -111,16 +111,27 @@ async function loadIds(){
   draw();
  }catch(e){}
 }
+async function sendPush(){
+ const title=$("#pt").value.trim(),body=$("#pb").value.trim();
+ if(!title||!body)return say("Write a title and a message");
+ if(!confirm("Send this to all customers who turned on notifications?"))return;
+ const btn=$("#ps");btn.disabled=true;
+ const r=await SB.functions.invoke("push",{body:{action:"broadcast",title,body}});
+ btn.disabled=false;
+ if(r.error)return say("Could not send. Please try again.");
+ say("Sent to "+r.data.sent+" of "+r.data.total+" devices",true);
+}
 async function saveWar(id){
  const v=$("#wr_"+id).value;
  const r=v?await SB.from("scooter_warranty").upsert({booking_id:id,valid_until:v},{onConflict:"booking_id"}):await SB.from("scooter_warranty").delete().eq("booking_id",id);
  if(r.error)return say(r.error.message);
  if(v)wars[id]=v;else delete wars[id];say(v?"Warranty saved":"Warranty removed",true);
 }
+function vPush(){return `<div class="card"><b>Send notification to customers</b><label>Title</label><input id="pt" type="text" maxlength="60" placeholder="Happy New Year!"><label>Message</label><input id="pb" type="text" maxlength="180" placeholder="Your message"><button id="ps" onclick="sendPush()">Send</button></div>`}
 function draw(){
  const T=[["b","Bookings"],["a","Stats"],["m","Scooters"],["h","Hubs"],["v","Service"],["s","Settings"]];
  app.innerHTML=`<div class="tabs">${T.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="tab='${k}';msg='';draw()">${l}</button>`).join("")}</div>
- ${msg?`<p class="${msgOk?"ok":"err"}" role="alert">${esc(msg)}</p>`:""}<div class="cg">${tab==="b"?vBookings():tab==="a"?vStats():tab==="m"?vModels():tab==="h"?vHubs():tab==="v"?vService():vEmi()+vApk()+vLogin()+vSettings()}</div>`;
+ ${msg?`<p class="${msgOk?"ok":"err"}" role="alert">${esc(msg)}</p>`:""}<div class="cg">${tab==="b"?vBookings():tab==="a"?vStats():tab==="m"?vModels():tab==="h"?vHubs():tab==="v"?vService():vPush()+vEmi()+vApk()+vLogin()+vSettings()}</div>`;
  const s=$("#qs");if(s){s.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;draw();const n=$("#qs");n.focus();n.setSelectionRange(p,p)}}
 }
 /* ---------- bookings ---------- */
