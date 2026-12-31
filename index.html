@@ -267,11 +267,13 @@ async function load(){
   S.err=S.err===t("loadfail")?"":S.err;
  }else if(!have){S.err=t("loadfail")}
  let resumeMy=false;
+ let raw0=false;try{raw0=!!localStorage.getItem("ve_flow")}catch(x){}
  try{
   const raw=localStorage.getItem("ve_flow");
   if(raw){localStorage.removeItem("ve_flow");const f=JSON.parse(raw);if(f&&Date.now()-f.t<1800000&&g.data&&g.data.session){Object.assign(S,f.s);if(f.tab){S.tab=f.tab;S.sub=f.sub||""}}}
   if(g.data&&g.data.session){S.user=g.data.session.user;prefill(S.user)}
  }catch(x){}
+ if(!raw0)restoreNav();S.navReady=true;
  try{HST=[{s:S.step,d:0,tab:S.tab,sub:S.sub||""}];HD=0;history.replaceState(HST[0],"")}catch(x){}
  render();ensureData();
  /* app shortcuts: ?go=my and ?go=help */
@@ -314,7 +316,20 @@ function viewBody(){
  <div class="panel" style="text-align:left"><table class="sum"><tr><td>${t("r_hub")}</td><td>${S.hub}, ${S.city}</td></tr>${(()=>{const h=HINFO[S.city+"|"+S.hub]||{};return (h.address?`<tr><td>${t("addr")}</td><td>${esc(h.address)}</td></tr>`:"")+(h.phone?`<tr><td>${t("hphone")}</td><td><a href="tel:${esc(h.phone)}">${esc(h.phone)}</a></td></tr>`:"")+(/^https:\/\//.test(h.maps_url||"")?`<tr><td>${t("map")}</td><td><a href="${esc(h.maps_url)}" target="_blank" rel="noopener">${t("openmap")}</a></td></tr>`:"")})()}<tr><td>${t("r_veh")}</td><td>${m.n}</td></tr><tr><td>${t("due")}</td><td>${R(up())}</td></tr></table></div>
  <p class="note">${t("demo")}</p></div>`;
 }
+function toast(m){const d=document.createElement("div");d.setAttribute("role","status");d.textContent=m;d.style.cssText="position:fixed;left:12px;right:12px;bottom:96px;z-index:60;background:#04181D;color:#fff;border-radius:14px;padding:14px;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+/* Refresh keeps the same screen. Passwords and ID numbers are never saved. */
+const NAVK=["tab","sub","step","city","hub","type","model","pay","down","tenure","method","lang"];
+function saveNav(){if(!S.navReady)return;try{const o={};NAVK.forEach(k=>o[k]=S[k]);sessionStorage.setItem("ve_nav",JSON.stringify(o))}catch(x){}}
+function restoreNav(){
+ try{const o=JSON.parse(sessionStorage.getItem("ve_nav")||"null");if(!o)return;
+  NAVK.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});
+  if(S.step>3)S.step=0;
+  if(S.step===3&&!S.user)S.step=2;
+  if(S.step>1&&!S.model)S.step=1;
+  if(S.step>0&&!(S.city&&S.hub&&S.type))S.step=0;
+ }catch(x){}}
 function render(){
+ saveNav();
  if(S.rec){return renderRec()}
  if(S.tab&&S.tab!=="home"){return renderTab()}
  document.body.classList.remove("nofoot");
@@ -408,7 +423,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="2.6";
+const APP_VER="2.8";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -515,7 +530,7 @@ async function pushOn(){
   const reg=await navigator.serviceWorker.ready;
   const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.data.key)});
   await saveSub(sub,true);S.push=true;S.offers=true;S.note="";
- }catch(x){S.note=L2("Could not turn on notifications. Try again.","नोटिफिकेशन चालू नहीं हुआ। दोबारा कोशिश करें।")}
+ }catch(x){S.pushErr=String((x&&(x.name||x.message))||x);S.note=L2("Could not turn on notifications. Try again.","नोटिफिकेशन चालू नहीं हुआ। दोबारा कोशिश करें।")}
  render()}
 async function pushOff(){
  try{localStorage.setItem("ve_push_off","1")}catch(x){}
@@ -527,23 +542,25 @@ async function pushOffers(){
 async function autoPush(){
  const id=S.user&&S.user.id;if(!id||!pushOk()||S.autoChk===id)return;S.autoChk=id;
  try{
-  if(localStorage.getItem("ve_push_off")||Notification.permission==="denied")return;
+  if(Notification.permission==="denied")return;
   if(Notification.permission==="granted"){
    const sub=await curSub();
-   if(sub){const r=await SB.from("push_subscriptions").select("offers").eq("endpoint",sub.endpoint);if(r.data&&r.data.length)return}
+   if(sub){const r=await SB.from("push_subscriptions").select("offers").eq("endpoint",sub.endpoint);if(r.data&&r.data.length&&r.data[0].offers)return}
    return pushOn()}
   if(localStorage.getItem("ve_push_later")||document.getElementById("pushAsk"))return;
   const d=document.createElement("div");d.id="pushAsk";
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:#04181D;color:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)";
   d.innerHTML=`<b>${L2("Get booking updates and offers","बुकिंग की खबर और ऑफ़र पाएँ")}</b><div style="display:flex;gap:10px;margin-top:10px"><button id="paY" style="flex:1;border:0;border-radius:12px;padding:12px;background:#087887;color:#fff;font:700 15px inherit">${L2("Allow","चालू करें")}</button><button id="paN" style="border:0;background:none;color:#cfe;padding:12px">${L2("Later","बाद में")}</button></div>`;
   document.body.appendChild(d);
-  d.querySelector("#paY").onclick=()=>{d.remove();pushOn()};
+  try{localStorage.setItem("ve_push_later","1")}catch(x){}
+  d.querySelector("#paY").onclick=async()=>{d.remove();await pushOn();
+   toast(S.push?L2("Notifications are ON.","नोटिफिकेशन चालू हो गया।"):(S.note||"")+" ("+(S.pushErr||Notification.permission)+")")};
   d.querySelector("#paN").onclick=()=>{d.remove();try{localStorage.setItem("ve_push_later","1")}catch(x){}};
  }catch(x){}}
 function pushHtml(){
  if(!pushOk())return "";
  if(!S.push)return rowBtn("sliders",L2("Turn on notifications","नोटिफिकेशन चालू करें"),L2("Booking and service updates","बुकिंग और सर्विस की खबर"),"pushOn()");
- return rowBtn("sliders",L2("Notifications are ON","नोटिफिकेशन चालू है"),L2("Tap to turn off","बंद करने के लिए दबाएँ"),"pushOff()")+rowBtn("sliders",S.offers?L2("Offers and greetings: ON","ऑफ़र और बधाई: चालू"):L2("Offers and greetings: OFF","ऑफ़र और बधाई: बंद"),"","pushOffers()")}
+ return `<div class="li" style="display:block;text-align:center"><b>${L2("Notifications are ON","नोटिफिकेशन चालू है")}</b><br><small>${L2("To turn off, use your phone settings.","बंद करने के लिए फोन की सेटिंग में जाएँ।")}</small></div>`}
 function ensureData(){
  if(!S.user)return;
  autoPush();
