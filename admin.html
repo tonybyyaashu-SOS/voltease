@@ -53,7 +53,7 @@ const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_pu
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
-let tab="b",rows=[],models=[],hubs=[],svr=[],sfilter="open",cfg={},q="",filter="all",msg="",msgOk=false;
+let vids={},wars={},tab="b",rows=[],models=[],hubs=[],svr=[],sfilter="open",cfg={},q="",filter="all",msg="",msgOk=false;
 const say=(t,ok)=>{msg=t;msgOk=!!ok;draw()};
 
 function login(err){
@@ -98,6 +98,24 @@ async function loadAll(){
   SB.from("admin_service_requests").select("*").order("created_at",{ascending:false}).limit(500)]);
  const e=b.error||m.error||h.error;if(e){app.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
  rows=b.data;models=m.data;hubs=h.data;svr=(sv&&sv.data)||[];cfg={};(s.data||[]).forEach(r=>{cfg[r.key]=r.value});draw();
+ loadIds();
+}
+/* VoltEase ID and warranty. A failure here does not block the rest of the page. */
+async function loadIds(){
+ try{
+  const [o,c,w]=await Promise.all([SB.from("bookings").select("id,user_id").order("created_at",{ascending:false}).limit(1000),
+   SB.from("customer_ids").select("user_id,vid").limit(1000),SB.from("scooter_warranty").select("booking_id,valid_until").limit(1000)]);
+  const u={};(c.data||[]).forEach(x=>{u[x.user_id]=x.vid});
+  vids={};(o.data||[]).forEach(x=>{if(u[x.user_id])vids[x.id]=u[x.user_id]});
+  wars={};(w.data||[]).forEach(x=>{wars[x.booking_id]=x.valid_until});
+  draw();
+ }catch(e){}
+}
+async function saveWar(id){
+ const v=$("#wr_"+id).value;
+ const r=v?await SB.from("scooter_warranty").upsert({booking_id:id,valid_until:v},{onConflict:"booking_id"}):await SB.from("scooter_warranty").delete().eq("booking_id",id);
+ if(r.error)return say(r.error.message);
+ if(v)wars[id]=v;else delete wars[id];say(v?"Warranty saved":"Warranty removed",true);
 }
 function draw(){
  const T=[["b","Bookings"],["a","Stats"],["m","Scooters"],["h","Hubs"],["v","Service"],["s","Settings"]];
@@ -108,7 +126,7 @@ function draw(){
 /* ---------- bookings ---------- */
 function filtered(){
  const t=q.trim().toLowerCase();
- return rows.filter(x=>(filter==="all"||x.status===filter)&&(!t||[x.booking_code,x.phone,x.customer_name,x.note].some(v=>String(v||"").toLowerCase().includes(t))));
+ return rows.filter(x=>(filter==="all"||x.status===filter)&&(!t||[x.booking_code,x.phone,x.customer_name,x.note,vids[x.id]].some(v=>String(v||"").toLowerCase().includes(t))));
 }
 function wa(b){
  const hub=b.hub_name+", "+b.city;
@@ -125,15 +143,16 @@ function wa(b){
 }
 function vBookings(){
  const list=filtered(),cnt=s=>rows.filter(x=>x.status===s).length;
- return `<div class="bar"><input id="qs" type="text" placeholder="Search code, phone or name" value="${esc(q)}" aria-label="Search"></div>
+ return `<div class="bar"><input id="qs" type="text" placeholder="Search code, phone, name or VE ID" value="${esc(q)}" aria-label="Search"></div>
  <div class="bar"><select id="f" aria-label="Filter" onchange="filter=this.value;draw()" style="margin:0">${["all","pending","confirmed","delivered","completed","cancelled"].map(s=>`<option value="${s}" ${filter===s?"selected":""}>${s==="all"?"All ("+rows.length+")":s+" ("+cnt(s)+")"}</option>`).join("")}</select><button class="g" onclick="exportCsv()">Export CSV</button></div>
  ${list.length?list.map(b=>`<div class="card"><div class="r"><b>${esc(b.booking_code)}</b><span class="pill ${esc(b.status)}">${esc(b.status)}</span></div>
- <div>${esc(b.customer_name)} · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>
+ <div>${esc(b.customer_name)} · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>${vids[b.id]?`<div class="m"><b>${esc(vids[b.id])}</b></div>`:""}
  <div class="m">${esc(b.model_name)}${b.is_refurbished?" (refurbished)":""} · ${esc(b.city)}, ${esc(b.hub_name)}</div>
  <div class="m">${b.plan_type==="own"?(b.pay_mode==="full"?"Own, full payment":"Own, EMI "+R(b.monthly_emi)+"/month × "+esc(b.tenure_months)+", down "+R(b.down_payment)):"Rental"} · Pay now ${R(b.upfront_amount)} (${b.pay_method==="upi"?"UPI":"at hub"})</div>
  <div class="m">${esc(new Date(b.created_at).toLocaleString("en-IN"))}</div>
  <div style="margin-top:8px"><input id="nt_${esc(b.id)}" maxlength="300" placeholder="Note (only you can see this)" value="${esc(b.note)}" style="margin-bottom:6px"><button class="g" onclick="saveNote('${esc(b.id)}')">Save note</button></div>
- <div class="acts">${["confirmed","delivered","completed","cancelled","pending"].filter(s=>s!==b.status).map(s=>`<button class="g" onclick="setStatus('${esc(b.id)}','${s}')">${s}</button>`).join("")}<a class="btn" style="background:#1a7f4b;color:#fff;padding:7px 11px;font-size:14px" href="${esc(wa(b))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join(""):`<p class="m">No bookings found.</p>`}`;
+ ${b.status==="delivered"||b.status==="completed"?`<label style="margin-top:8px">Warranty valid until</label><input id="wr_${esc(b.id)}" type="date" value="${esc(wars[b.id])}" style="margin-bottom:6px"><button class="g" onclick="saveWar('${esc(b.id)}')">Save warranty</button>`:""}
+  <div class="acts">${["confirmed","delivered","completed","cancelled","pending"].filter(s=>s!==b.status).map(s=>`<button class="g" onclick="setStatus('${esc(b.id)}','${s}')">${s}</button>`).join("")}<a class="btn" style="background:#1a7f4b;color:#fff;padding:7px 11px;font-size:14px" href="${esc(wa(b))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join(""):`<p class="m">No bookings found.</p>`}`;
 }
 async function saveNote(id){
  const v=$("#nt_"+id).value.trim();

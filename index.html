@@ -408,7 +408,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="2.3";
+const APP_VER="2.4";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -483,6 +483,10 @@ function showQr(el){
  sc.onload=draw;sc.onerror=()=>{sc.remove();box.textContent=L2("QR needs internet. Show your ID number.","QR के लिए इंटरनेट चाहिए। अपना ID नंबर दिखाएँ।")};
  document.head.appendChild(sc)}
 function vidHtml(){return S.vid?`<div class="li" style="display:block;text-align:center"><small>VOLTEASE ID</small><br><b style="font-size:22px;letter-spacing:2px">${esc(S.vid)}</b><div id="qrbox"><a href="#" onclick="showQr();return false">${L2("Show QR for hub","हब के लिए QR दिखाएँ")}</a></div></div>`:""}
+async function loadWar(){
+ try{const r=await SB.from("scooter_warranty").select("booking_id,valid_until");
+  if(r.error)return;S.war={};(r.data||[]).forEach(x=>{S.war[x.booking_id]=x.valid_until});
+  if(S.tab==="profile"&&S.sub==="scooters")render()}catch(x){}}
 function scootersHtml(){
  if(S.mylist==null)return `<p class="mut">${t("wait")}</p>`;
  const L=S.mylist.filter(b=>b.status==="delivered"||b.status==="completed");
@@ -491,10 +495,10 @@ function scootersHtml(){
   const h=b.hubs||{},sv=(S.svlist||[]).filter(x=>x.booking_id===b.id);
   const plan=b.plan_type==="rent"?L2("Rental","किराया"):L2("Owned","अपनी")+(b.monthly_emi?` · EMI ₹${Number(b.monthly_emi).toLocaleString("en-IN")} × ${b.tenure_months}`:"");
   const hist=sv.map(x=>`<br><small>${esc(new Date(x.created_at).toLocaleDateString("en-IN"))} · ${esc(x.category)} · ${esc(String(x.status).replace("_"," "))}</small>`).join("");
-  return `<div class="li" style="display:block;text-align:left"><b>${esc((b.scooter_models||{}).name||"VoltEase")}</b><br><small>${esc(b.booking_code)} · ${plan}</small><br><small>${esc(h.name||"")}, ${esc(h.city||"")}</small><br><br><b>${L2("Service history","सर्विस हिस्ट्री")}</b>${hist||`<br><small>${S.svlist==null?t("wait"):L2("No service yet.","अभी कोई सर्विस नहीं।")}</small>`}</div>`}).join("")}
+  return `<div class="li" style="display:block;text-align:left"><b>${esc((b.scooter_models||{}).name||"VoltEase")}</b><br><small>${esc(b.booking_code)} · ${plan}</small><br><small>${esc(h.name||"")}, ${esc(h.city||"")}</small>${(S.war||{})[b.id]?`<br><small>${L2("Warranty until","वारंटी")} ${esc(new Date(S.war[b.id]).toLocaleDateString("en-IN"))}</small>`:""}<br><br><b>${L2("Service history","सर्विस हिस्ट्री")}</b>${hist||`<br><small>${S.svlist==null?t("wait"):L2("No service yet.","अभी कोई सर्विस नहीं।")}</small>`}</div>`}).join("")}
 function ensureData(){
  if(!S.user)return;
- if(S.tab==="profile"){checkAdmin();loadAvatar();loadVid();if(S.sub==="scooters"&&S.svlist==null)loadSvc()}
+ if(S.tab==="profile"){checkAdmin();loadAvatar();loadVid();if(S.sub==="scooters"){if(S.svlist==null)loadSvc();loadWar()}}
  if(S.tab==="profile"&&S.mylist==null)loadMy();
  if(S.tab==="service"&&S.sub==="book"&&S.mylist==null)loadMy();
  if(S.tab==="service"&&S.sub==="track"&&S.svlist==null)loadSvc()}
@@ -543,7 +547,7 @@ async function authGo(){
   S.busy=false;if(r.error){S.err=r.error.message;return render()}
   S.user=r.data.user;prefill(S.user);S.err="";S.pw="";S.mylist=null;S.svlist=null;render();ensureData();loadMy()
  }catch(x){S.busy=false;S.err=t("fail");render()}}
-async function logout(){S.vid="";S.vidChk="";S.avUrl="";S.avChk="";try{await SB.auth.signOut()}catch(x){}S.user=null;S.name="";S.phone="";S.mylist=null;S.svlist=null;S.dreq=null;S.pw="";S.sub="";S.note="";S.err="";render()}
+async function logout(){S.war={};S.vid="";S.vidChk="";S.avUrl="";S.avChk="";try{await SB.auth.signOut()}catch(x){}S.user=null;S.name="";S.phone="";S.mylist=null;S.svlist=null;S.dreq=null;S.pw="";S.sub="";S.note="";S.err="";render()}
 /* ---------- Service tab ---------- */
 function callSupport(){const ph=digits(SET.support_phone);if(ph)location.href="tel:+"+(ph.length===10?"91"+ph:ph);else openHelp()}
 function serviceView(){
