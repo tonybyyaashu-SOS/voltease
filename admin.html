@@ -53,7 +53,7 @@ const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_pu
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
-let vids={},wars={},tab="b",rows=[],models=[],hubs=[],svr=[],sfilter="open",cfg={},q="",filter="all",msg="",msgOk=false;
+let vids={},wars={},dues={},tab="b",rows=[],models=[],hubs=[],svr=[],sfilter="open",cfg={},q="",filter="all",msg="",msgOk=false;
 const say=(t,ok)=>{msg=t;msgOk=!!ok;draw()};
 
 function login(err){
@@ -101,7 +101,37 @@ async function loadAll(){
  loadIds();
 }
 /* VoltEase ID and warranty. A failure here does not block the rest of the page. */
+async function loadDues(){
+ try{const r=await SB.from("emi_due").select("booking_id,due_date").limit(1000);if(r.error)return;dues={};(r.data||[]).forEach(x=>{dues[x.booking_id]=x.due_date});draw()}catch(e){}
+}
+async function setDue(id,v){
+ const r=v?await SB.from("emi_due").upsert({booking_id:id,due_date:v,last_sent:null},{onConflict:"booking_id"}):await SB.from("emi_due").delete().eq("booking_id",id);
+ if(r.error)return say(r.error.message);
+ if(v)dues[id]=v;else delete dues[id];say(v?"Next payment date: "+v.split("-").reverse().join("/"):"Reminder removed",true);
+}
+function saveDue(id){setDue(id,$("#du_"+id).value)}
+/* Paid: move to the next week (rent) or next month (EMI), keeping the month end valid */
+function paidDue(id,rent){
+ if(!dues[id])return say("Save a payment date first");
+ if(!confirm("Mark this payment as received and move to the next date?"))return;
+ const [y,m,d]=dues[id].split("-").map(Number);
+ const n=rent?new Date(Date.UTC(y,m-1,d+7)):new Date(Date.UTC(y,m,Math.min(d,new Date(Date.UTC(y,m+1,0)).getUTCDate())));
+ setDue(id,n.toISOString().slice(0,10));
+}
+async function sendOne(){
+ const vid=$("#ov").value.trim(),title=$("#ot").value.trim(),body=$("#ob").value.trim();
+ if(!vid||!title||!body)return say("Write the VE ID, title and message");
+ if(!confirm("Send this only to "+vid.toUpperCase()+"?"))return;
+ const btn=$("#os");btn.disabled=true;
+ const r=await SB.functions.invoke("push",{body:{action:"one",vid,title,body}});
+ btn.disabled=false;
+ if(r.error)return say("Could not send. Please try again.");
+ if(!r.data.found)return say("No customer with this ID");
+ if(!r.data.sent)return say("Not delivered: this customer has not turned on notifications");
+ say("Sent to "+vid.toUpperCase(),true);
+}
 async function loadIds(){
+ loadDues();
  try{
   const [o,c,w]=await Promise.all([SB.from("bookings").select("id,user_id").order("created_at",{ascending:false}).limit(1000),
    SB.from("customer_ids").select("user_id,vid").limit(1000),SB.from("scooter_warranty").select("booking_id,valid_until").limit(1000)]);
@@ -127,7 +157,7 @@ async function saveWar(id){
  if(r.error)return say(r.error.message);
  if(v)wars[id]=v;else delete wars[id];say(v?"Warranty saved":"Warranty removed",true);
 }
-function vPush(){return `<div class="card"><b>Send notification to customers</b><label>Title</label><input id="pt" type="text" maxlength="60" placeholder="Happy New Year!"><label>Message</label><input id="pb" type="text" maxlength="180" placeholder="Your message"><button id="ps" onclick="sendPush()">Send</button></div>`}
+function vPush(){return `<div class="card"><b>Message one customer</b><label>VoltEase ID</label><input id="ov" type="text" placeholder="VE-000001"><label>Title</label><input id="ot" type="text" maxlength="60"><label>Message</label><input id="ob" type="text" maxlength="180"><button id="os" onclick="sendOne()">Send to this customer</button></div><div class="card"><b>Send notification to customers</b><label>Title</label><input id="pt" type="text" maxlength="60" placeholder="Happy New Year!"><label>Message</label><input id="pb" type="text" maxlength="180" placeholder="Your message"><button id="ps" onclick="sendPush()">Send</button></div>`}
 function draw(){
  const T=[["b","Bookings"],["a","Stats"],["m","Scooters"],["h","Hubs"],["v","Service"],["s","Settings"]];
  app.innerHTML=`<div class="tabs">${T.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="tab='${k}';msg='';draw()">${l}</button>`).join("")}</div>
@@ -163,6 +193,7 @@ function vBookings(){
  <div class="m">${esc(new Date(b.created_at).toLocaleString("en-IN"))}</div>
  <div style="margin-top:8px"><input id="nt_${esc(b.id)}" maxlength="300" placeholder="Note (only you can see this)" value="${esc(b.note)}" style="margin-bottom:6px"><button class="g" onclick="saveNote('${esc(b.id)}')">Save note</button></div>
  ${b.status==="delivered"||b.status==="completed"?`<label style="margin-top:8px">Warranty valid until</label><input id="wr_${esc(b.id)}" type="date" value="${esc(wars[b.id])}" style="margin-bottom:6px"><button class="g" onclick="saveWar('${esc(b.id)}')">Save warranty</button>`:""}
+  ${(b.status==="confirmed"||b.status==="delivered")&&(b.plan_type==="rent"||Number(b.monthly_emi)>0)?`<label style="margin-top:8px">Next payment date (reminder 3 days before and on the day)</label><input id="du_${esc(b.id)}" type="date" value="${esc(dues[b.id])}" style="margin-bottom:6px"><button class="g" onclick="saveDue('${esc(b.id)}')">Save date</button> <button class="g" onclick="paidDue('${esc(b.id)}',${b.plan_type==="rent"})">Paid → next date</button>`:""}
   <div class="acts">${["confirmed","delivered","completed","cancelled","pending"].filter(s=>s!==b.status).map(s=>`<button class="g" onclick="setStatus('${esc(b.id)}','${s}')">${s}</button>`).join("")}<a class="btn" style="background:#1a7f4b;color:#fff;padding:7px 11px;font-size:14px" href="${esc(wa(b))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join(""):`<p class="m">No bookings found.</p>`}`;
 }
 async function saveNote(id){
@@ -268,20 +299,26 @@ async function upPhoto(id,f){
 function vHubs(){
  return hubs.map(h=>`<div class="card"><div class="grid"><div><label>City</label><input id="hc_${esc(h.id)}" value="${esc(h.city)}"></div><div><label>Hub name</label><input id="hn_${esc(h.id)}" value="${esc(h.name)}"></div></div>
  <label>Address</label><input id="ha_${esc(h.id)}" value="${esc(h.address)}"><div class="grid"><div><label>Phone</label><input id="hp_${esc(h.id)}" type="tel" value="${esc(h.phone)}"></div><div><label>Google Maps link</label><input id="hm_${esc(h.id)}" value="${esc(h.maps_url)}"></div></div>
+ <label>Location for "Nearest hub" (latitude, longitude)</label><input id="hg_${esc(h.id)}" placeholder="28.6304, 77.2773" value="${h.lat!=null&&h.lng!=null?h.lat+", "+h.lng:""}">
  <label style="display:flex;align-items:center"><input id="hx_${esc(h.id)}" type="checkbox" ${h.active?"checked":""}>Show in app</label><div class="acts"><button onclick="saveHub('${esc(h.id)}')">Save</button></div></div>`).join("")+`
- <div class="card"><b>Add a hub</b><div class="grid"><div><label>City</label><input id="ac"></div><div><label>Hub name</label><input id="an"></div></div><label>Address</label><input id="aa"><div class="grid"><div><label>Phone</label><input id="ap" type="tel"></div><div><label>Google Maps link</label><input id="am"></div></div><div class="acts"><button onclick="addHub()">Add hub</button></div></div>`;
+ <div class="card"><b>Add a hub</b><div class="grid"><div><label>City</label><input id="ac"></div><div><label>Hub name</label><input id="an"></div></div><label>Address</label><input id="aa"><div class="grid"><div><label>Phone</label><input id="ap" type="tel"></div><div><label>Google Maps link</label><input id="am"></div></div><label>Location for "Nearest hub" (latitude, longitude)</label><input id="ag" placeholder="28.6304, 77.2773"><div class="acts"><button onclick="addHub()">Add hub</button></div></div>`;
 }
+/* "lat, lng" as copied from Google Maps; empty clears it; null means invalid */
+const geo=v=>{if(!v)return {lat:null,lng:null};const m=v.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);return m&&Math.abs(m[1])<=90&&Math.abs(m[2])<=180?{lat:+m[1],lng:+m[2]}:null};
+const GEOERR="Location must look like 28.6304, 77.2773";
 const okUrl=u=>!u||/^https:\/\/[^\s]+$/.test(u);
 async function saveHub(id){
  const c=$("#hc_"+id).value.trim(),n=$("#hn_"+id).value.trim(),m=$("#hm_"+id).value.trim();
  if(!c||!n)return say("City and hub name are required.");if(!okUrl(m))return say("Maps link must start with https://");
- const r=await SB.from("hubs").update({city:c,name:n,address:$("#ha_"+id).value.trim()||null,phone:$("#hp_"+id).value.trim()||null,maps_url:m||null,active:$("#hx_"+id).checked}).eq("id",id);
+ const g=geo($("#hg_"+id).value.trim());if(!g)return say(GEOERR);
+ const r=await SB.from("hubs").update({...g,city:c,name:n,address:$("#ha_"+id).value.trim()||null,phone:$("#hp_"+id).value.trim()||null,maps_url:m||null,active:$("#hx_"+id).checked}).eq("id",id);
  if(r.error)return say(r.error.message);await reload("Saved "+n);
 }
 async function addHub(){
  const c=$("#ac").value.trim(),n=$("#an").value.trim(),m=$("#am").value.trim();
  if(!c||!n)return say("City and hub name are required.");if(!okUrl(m))return say("Maps link must start with https://");
- const r=await SB.from("hubs").insert({city:c,name:n,address:$("#aa").value.trim()||null,phone:$("#ap").value.trim()||null,maps_url:m||null});
+ const g=geo($("#ag").value.trim());if(!g)return say(GEOERR);
+ const r=await SB.from("hubs").insert({...g,city:c,name:n,address:$("#aa").value.trim()||null,phone:$("#ap").value.trim()||null,maps_url:m||null});
  if(r.error)return say(r.error.message);await reload("Added "+n);
 }
 const cv=(k,d)=>(cfg[k]!==undefined&&cfg[k]!=="")?cfg[k]:d;
