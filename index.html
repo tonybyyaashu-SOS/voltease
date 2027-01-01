@@ -242,7 +242,7 @@ async function next(){
   const m=mod(),id="VE"+Math.random().toString(36).slice(2,8).toUpperCase();
   const row={booking_code:id,customer_name:S.name.trim()||"Customer",phone:/^[0-9]{10}$/.test(S.phone)?S.phone:"0000000000",hub_id:HUB[S.city+"|"+S.hub],model_id:m.id,plan_type:S.type,upfront_amount:up(),pay_method:S.method};
   if(S.type==="own"){row.pay_mode=S.pay;if(S.pay==="monthly"){row.down_payment=S.down;row.tenure_months=S.tenure;row.monthly_emi=emi(m,S.down,S.tenure)}}
-  try{const r=await SB.from("bookings").insert(row);S.busy=false;if(r.error){S.err=r.error.message;render();return}S.id=id}
+  try{const r=await SB.from("bookings").insert(row);S.busy=false;if(r.error){S.err=phoneErr(r.error);render();return}S.id=id}
   catch(x){S.busy=false;return fail("fail")}
  }
  go(S.step+1,S.step===3)}
@@ -316,6 +316,7 @@ function viewBody(){
  <div class="panel" style="text-align:left"><table class="sum"><tr><td>${t("r_hub")}</td><td>${S.hub}, ${S.city}</td></tr>${(()=>{const h=HINFO[S.city+"|"+S.hub]||{};return (h.address?`<tr><td>${t("addr")}</td><td>${esc(h.address)}</td></tr>`:"")+(h.phone?`<tr><td>${t("hphone")}</td><td><a href="tel:${esc(h.phone)}">${esc(h.phone)}</a></td></tr>`:"")+(/^https:\/\//.test(h.maps_url||"")?`<tr><td>${t("map")}</td><td><a href="${esc(h.maps_url)}" target="_blank" rel="noopener">${t("openmap")}</a></td></tr>`:"")})()}<tr><td>${t("r_veh")}</td><td>${m.n}</td></tr><tr><td>${t("due")}</td><td>${R(up())}</td></tr></table></div>
  <p class="note">${t("demo")}</p></div>`;
 }
+function phoneErr(e){return String(e.message).includes("PHONE_IN_USE")?(S.lang==="hi"?"यह नंबर पहले से दूसरे अकाउंट में रजिस्टर्ड है। उसी अकाउंट से लॉगिन करें।":"This number is already registered to another account. Please sign in with that account."):e.message}
 function toast(m){const d=document.createElement("div");d.setAttribute("role","status");d.textContent=m;d.style.cssText="position:fixed;left:12px;right:12px;bottom:96px;z-index:60;background:#04181D;color:#fff;border-radius:14px;padding:14px;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
 /* Refresh keeps the same screen. Passwords and ID numbers are never saved. */
 const NAVK=["tab","sub","step","city","hub","type","model","pay","down","tenure","method","lang"];
@@ -423,7 +424,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="2.8";
+const APP_VER="2.9";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -656,7 +657,7 @@ async function svcSubmit(kind){
  if(kind==="breakdown"){const lc=(f.loc||"").trim();if(lc.length<5){S.err=t("e_loc");return render()}row.location_text=lc}
  S.busy=true;S.err="";render();
  try{const r=await SB.from("service_requests").insert(row);S.busy=false;
-  if(r.error){S.err=r.error.message;return render()}
+  if(r.error){S.err=phoneErr(r.error);return render()}
   try{SB.auth.updateUser({data:{name:S.name.trim(),phone:S.phone}})}catch(x){}
   S.svc={done:row.request_code};S.svlist=null;render()
  }catch(x){S.busy=false;S.err=t("fail");render()}}

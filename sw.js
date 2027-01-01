@@ -1,4 +1,4 @@
-const PREFIX="voltease-",V=PREFIX+"v7",STATIC=V+"-static",RT=V+"-rt";
+const PREFIX="voltease-",V=PREFIX+"v8",STATIC=V+"-static",RT=V+"-rt";
 const SHELL=["./","offline.html","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","hero.jpg","thumb.png","intro.jpg"];
 const CDN=["cdn.jsdelivr.net","unpkg.com","fonts.googleapis.com","fonts.gstatic.com"];
 /* never stored: admin, diagnostics, APK info */
@@ -48,7 +48,7 @@ self.addEventListener("fetch",e=>{
 
 self.addEventListener("push",e=>{
  let d={};try{d=e.data.json()}catch(x){}
- e.waitUntil(self.registration.showNotification(d.title||"VoltEase",{body:d.body||"",icon:"icon-192.png",data:{url:d.url||"./"}}));
+ e.waitUntil(self.registration.showNotification(d.title||"VoltEase",{body:d.body||"",icon:"icon-192.png",badge:"badge.png",data:{url:d.url||"./"}}));
 });
 self.addEventListener("notificationclick",e=>{
  e.notification.close();
