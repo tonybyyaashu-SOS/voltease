@@ -357,6 +357,7 @@ function restoreNav(){
  }catch(x){}}
 function render(){
  saveNav();
+ if(S.tab==="service"&&S.sub==="near"&&S.nh===undefined&&SB)setTimeout(loadNear,0);
  if(S.rec){return renderRec()}
  if(S.tab&&S.tab!=="home"){return renderTab()}
  document.body.classList.remove("nofoot");
@@ -450,7 +451,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="3.0";
+const APP_VER="3.1";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -525,7 +526,32 @@ function showQr(el){
  sc.onload=draw;sc.onerror=()=>{sc.remove();box.textContent=L2("QR needs internet. Show your ID number.","QR के लिए इंटरनेट चाहिए। अपना ID नंबर दिखाएँ।")};
  document.head.appendChild(sc)}
 function vidHtml(){return S.vid?`<div class="li" style="display:block;text-align:center"><small>VOLTEASE ID</small><br><b style="font-size:22px;letter-spacing:2px">${esc(S.vid)}</b><div id="qrbox"><a href="#" onclick="showQr();return false">${L2("Show QR for hub","हब के लिए QR दिखाएँ")}</a></div></div>`:""}
+async function loadDue(){
+ try{const r=await SB.from("emi_due").select("booking_id,due_date");
+  if(r.error)return;S.due={};(r.data||[]).forEach(x=>{S.due[x.booking_id]=x.due_date});
+  if(S.tab==="profile"&&S.sub==="scooters")render()}catch(x){}}
+/* Nearest hub: location is used only on this phone and is not sent anywhere */
+async function loadNear(){
+ if(S.nh)return;S.nh="wait";
+ try{const r=await SB.from("hubs").select("id,city,name,address,phone,maps_url,lat,lng").eq("active",true);
+  S.nh=r.error?null:r.data||[]}catch(x){S.nh=null}
+ render()}
+function findNear(){
+ if(!navigator.geolocation){S.geoMsg=LT("Location is not available on this phone.","इस फोन पर लोकेशन उपलब्ध नहीं है।");return render()}
+ S.geoMsg=t("wait");render();
+ navigator.geolocation.getCurrentPosition(p=>{S.me=[p.coords.latitude,p.coords.longitude];S.geoMsg="";render()},
+  ()=>{S.geoMsg=LT("Could not get location. Turn on location and allow it.","लोकेशन नहीं मिली। लोकेशन चालू करें और अनुमति दें।");render()},{timeout:15000,maximumAge:60000})}
+function km(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+function nearHtml(){
+ if(S.nh==="wait"||S.nh===undefined)return `<p class="mut">${t("wait")}</p>`;
+ if(!S.nh)return `<p class="err">${t("fail")}</p>`;
+ const L=S.nh.map(h=>({...h,d:S.me&&h.lat!=null&&h.lng!=null?km(S.me[0],S.me[1],h.lat,h.lng):null})).sort((a,b)=>(a.d??1e9)-(b.d??1e9));
+ return `<p><button class="cta" style="width:100%" onclick="findNear()">${LT("Use my location","मेरी लोकेशन से ढूँढें")}</button></p>${S.geoMsg?`<p class="err">${esc(S.geoMsg)}</p>`:""}`+L.map(h=>{
+  const map=/^https:\/\//.test(h.maps_url||"")?h.maps_url:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(h.lat!=null?h.lat+","+h.lng:[h.name,h.address,h.city].filter(Boolean).join(", "));
+  const tel=String(h.phone||"").replace(/[^0-9+]/g,"");
+  return `<div class="li" style="display:block;text-align:left"><b>${esc(h.name)}</b>${h.d!=null?` · ${h.d.toFixed(1)} km`:""}<br><small>${esc([h.address,h.city].filter(Boolean).join(", "))}</small><br><br><a href="${esc(map)}" target="_blank" rel="noopener">${LT("Open map","मैप खोलें")}</a>${tel?` &nbsp; · &nbsp; <a href="tel:${esc(tel)}">${LT("Call hub","हब को कॉल करें")}</a>`:""}</div>`}).join("")}
 async function loadWar(){
+ loadDue();
  try{const r=await SB.from("scooter_warranty").select("booking_id,valid_until");
   if(r.error)return;S.war={};(r.data||[]).forEach(x=>{S.war[x.booking_id]=x.valid_until});
   if(S.tab==="profile"&&S.sub==="scooters")render()}catch(x){}}
@@ -537,7 +563,7 @@ function scootersHtml(){
   const h=b.hubs||{},sv=(S.svlist||[]).filter(x=>x.booking_id===b.id);
   const plan=b.plan_type==="rent"?L2("Rental","किराया"):L2("Owned","अपनी")+(b.monthly_emi?` · EMI ₹${Number(b.monthly_emi).toLocaleString("en-IN")} × ${b.tenure_months}`:"");
   const hist=sv.map(x=>`<br><small>${esc(new Date(x.created_at).toLocaleDateString("en-IN"))} · ${esc(x.category)} · ${esc(String(x.status).replace("_"," "))}</small>`).join("");
-  return `<div class="li" style="display:block;text-align:left"><b>${esc((b.scooter_models||{}).name||"VoltEase")}</b><br><small>${esc(b.booking_code)} · ${plan}</small><br><small>${esc(h.name||"")}, ${esc(h.city||"")}</small>${(S.war||{})[b.id]?`<br><small>${L2("Warranty until","वारंटी")} ${esc(new Date(S.war[b.id]).toLocaleDateString("en-IN"))}</small>`:""}<br><br><b>${L2("Service history","सर्विस हिस्ट्री")}</b>${hist||`<br><small>${S.svlist==null?t("wait"):L2("No service yet.","अभी कोई सर्विस नहीं।")}</small>`}</div>`}).join("")}
+  return `<div class="li" style="display:block;text-align:left"><b>${esc((b.scooter_models||{}).name||"VoltEase")}</b><br><small>${esc(b.booking_code)} · ${plan}</small><br><small>${esc(h.name||"")}, ${esc(h.city||"")}</small>${(S.war||{})[b.id]?`<br><small>${L2("Warranty until","वारंटी")} ${esc(new Date(S.war[b.id]).toLocaleDateString("en-IN"))}</small>`:""}${(S.due||{})[b.id]&&b.status!=="completed"?`<br><small><b>${L2("Next payment","अगली किस्त")}: ${esc(S.due[b.id].split("-").reverse().join("/"))}</b></small>`:""}<br><br><b>${L2("Service history","सर्विस हिस्ट्री")}</b>${hist||`<br><small>${S.svlist==null?t("wait"):L2("No service yet.","अभी कोई सर्विस नहीं।")}</small>`}</div>`}).join("")}
 /* Push notifications: permission is asked only when the user taps the button */
 const pushOk=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
 const b64=v=>Uint8Array.from(atob((v+"=".repeat((4-v.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -640,14 +666,15 @@ async function authGo(){
   S.busy=false;if(r.error){S.err=r.error.message;return render()}
   S.user=r.data.user;prefill(S.user);S.err="";S.pw="";S.mylist=null;S.svlist=null;render();ensureData();loadMy()
  }catch(x){S.busy=false;S.err=t("fail");render()}}
-async function logout(){S.autoChk="";const pa=document.getElementById("pushAsk");if(pa)pa.remove();try{if(pushOk()){const x=await curSub();if(x){await SB.from("push_subscriptions").delete().eq("endpoint",x.endpoint);await x.unsubscribe()}}}catch(e){}S.push=false;S.pushChk="";S.war={};S.vid="";S.vidChk="";S.avUrl="";S.avChk="";try{await SB.auth.signOut()}catch(x){}S.user=null;S.name="";S.phone="";S.mylist=null;S.svlist=null;S.dreq=null;S.pw="";S.sub="";S.note="";S.err="";render()}
+async function logout(){S.due={};S.autoChk="";const pa=document.getElementById("pushAsk");if(pa)pa.remove();try{if(pushOk()){const x=await curSub();if(x){await SB.from("push_subscriptions").delete().eq("endpoint",x.endpoint);await x.unsubscribe()}}}catch(e){}S.push=false;S.pushChk="";S.war={};S.vid="";S.vidChk="";S.avUrl="";S.avChk="";try{await SB.auth.signOut()}catch(x){}S.user=null;S.name="";S.phone="";S.mylist=null;S.svlist=null;S.dreq=null;S.pw="";S.sub="";S.note="";S.err="";render()}
 /* ---------- Service tab ---------- */
 function callSupport(){const ph=digits(SET.support_phone);if(ph)location.href="tel:+"+(ph.length===10?"91"+ph:ph);else openHelp()}
 function serviceView(){
  const sb=S.sub||"";
  if(sb===""){return `<div class="svh">${ico("wrench")}</div><h1>${t("svT")}</h1><p class="sub">${t("svS")}</p>
-  ${rowBtn("cal",t("sv1"),t("sv1d"),"openTab('service','book')")}${rowBtn("alert",t("sv2"),t("sv2d"),"openTab('service','repair')")}${rowBtn("help",t("sv3"),t("sv3d"),"openTab('service','breakdown')")}${rowBtn("pin",t("sv4"),t("sv4d"),"openTab('service','track')")}
+  ${rowBtn("cal",t("sv1"),t("sv1d"),"openTab('service','book')")}${rowBtn("alert",t("sv2"),t("sv2d"),"openTab('service','repair')")}${rowBtn("help",t("sv3"),t("sv3d"),"openTab('service','breakdown')")}${rowBtn("pin",t("sv4"),t("sv4d"),"openTab('service','track')")}${rowBtn("pin",L2("Nearest Hub","नज़दीकी हब"),L2("Find and call a hub","हब ढूँढें और कॉल करें"),"openTab('service','near')")}
   <p style="margin-top:16px"><button class="cta" style="width:100%" onclick="callSupport()">☎ ${t("callsup")}</button></p>`}
+ if(sb==="near")return subHead(L2("Nearest Hub","नज़दीकी हब"))+nearHtml();
  const titles={book:t("sv1"),repair:t("sv2"),breakdown:t("sv3"),track:t("sv4")};
  if(!S.user)return subHead(titles[sb]||t("svT"))+authCard(t("needlogin"),t("needloginS"));
  if(sb==="track")return subHead(t("sv4"))+trackHtml();
