@@ -225,13 +225,13 @@ async function next(){
  if(S.step===2){
   const e=S.email.trim().toLowerCase();
   if(S.mode==="up"){if(S.name.trim().length<2)return fail("e_name");if(!/^[0-9]{10}$/.test(S.phone))return fail("e_phone")}
-  if(!/^\S+@\S+\.\S+$/.test(e))return fail("e_mail");if(S.pw.length<6)return fail("e_pw");
+  if(!/^\S+@\S+\.\S+$/.test(e)&&!(S.mode==="in"&&isNum(e)))return fail("e_mail");if(S.pw.length<6)return fail("e_pw");
   S.busy=true;S.err=t("wait");render();
   try{
    let r;
    if(S.mode==="up"){r=await SB.auth.signUp({email:e,password:S.pw,options:{data:{name:S.name.trim(),phone:S.phone}}});
     if(!r.error&&!r.data.session){S.busy=false;S.mode="in";return fail("chkmail")}}
-   else r=await SB.auth.signInWithPassword({email:e,password:S.pw});
+   else r=await signIn(e,S.pw);
    S.busy=false;if(r.error){S.err=r.error.message;render();return}
    S.user=r.data.user;
    if(S.mode==="in"&&!S.name){S.name=(r.data.user.user_metadata||{}).name||"Customer";S.phone=(r.data.user.user_metadata||{}).phone||"0000000000"}
@@ -303,9 +303,9 @@ function viewBody(){
  if(S.step===2)return `<h1>${t("s2")}</h1><p class="sub">${t("s2s")}</p>
  ${gBtn()} ${S.mode==="up"?`<label for="nm">${t("name")}</label><input id="nm" type="text" maxlength="80" autocomplete="name" value="${esc(S.name)}" oninput="S.name=this.value">
  <label for="ph">${t("phone")}</label><input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="${esc(S.phone)}" oninput="S.phone=this.value">`:""}
- <label for="em">${t("email")}</label><input id="em" type="text" inputmode="email" autocapitalize="none" autocomplete="email" value="${esc(S.email)}" oninput="S.email=this.value">
+ <label for="em">${S.mode==="up"?t("email"):idLabel()}</label><input id="em" type="text" inputmode="${S.mode==="up"?"email":"text"}" autocapitalize="none" autocomplete="${S.mode==="up"?"email":"username"}" value="${esc(S.email)}" oninput="S.email=this.value">
  <label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="${S.mode==="up"?"new-password":"current-password"}" value="${esc(S.pw)}" oninput="S.pw=this.value" style="width:100%;font:500 17px Hind,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px">
- <p style="margin-top:16px"><button class="btn2" onclick="S.mode=S.mode==='up'?'in':'up';S.err='';render()">${S.mode==="up"?t("signin"):t("tosignup")}</button></p>${S.mode==="in"?`<p style="margin-top:8px"><button class="btn2" onclick="sendReset()">${t("forgot")}</button></p>`:""}${S.note?`<p class="m" style="color:var(--brand);font-weight:600;margin-top:10px">${esc(S.note)}</p>`:""}
+ <p style="margin-top:16px"><button class="btn2" onclick="S.mode=S.mode==='up'?'in':'up';S.err='';render()">${S.mode==="up"?t("signin"):t("tosignup")}</button></p>${S.mode==="in"?`<p style="margin-top:8px"><button class="btn2" onclick="sendReset()">${t("forgot")}</button></p>${otpHtml()}`:""}${S.note?`<p class="m" style="color:var(--brand);font-weight:600;margin-top:10px">${esc(S.note)}</p>`:""}
  <p class="m" style="margin-top:14px;font-size:13px">${t("agree")} <a href="terms.html">${t("tl")}</a> ${t("and")} <a href="privacy.html">${t("pl")}</a>.</p>
  ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}`;
  if(S.step===3)return `<h1>${t("s3")}</h1><p class="sub">${t("s3s")}</p>
@@ -317,6 +317,32 @@ function viewBody(){
  <p class="note">${t("demo")}</p></div>`;
 }
 function phoneErr(e){return String(e.message).includes("PHONE_IN_USE")?(S.lang==="hi"?"यह नंबर पहले से दूसरे अकाउंट में रजिस्टर्ड है। उसी अकाउंट से लॉगिन करें।":"This number is already registered to another account. Please sign in with that account."):e.message}
+/* Sign in with mobile number or email */
+const isNum=v=>/^[0-9]{10}$/.test(v);
+const LT=(en,hi)=>S.lang==="hi"?hi:en;
+const idLabel=()=>LT("Mobile number or email","मोबाइल नंबर या ईमेल");
+async function signIn(id,pw){
+ if(!isNum(id))return SB.auth.signInWithPassword({email:id,password:pw});
+ const r=await SB.functions.invoke("login",{body:{phone:id,password:pw}});
+ if(r.error||!r.data)return {error:{message:t("fail")},data:{}};
+ if(r.data.error)return {error:{message:r.data.error==="slow"?LT("Too many tries. Wait 15 minutes.","बहुत बार कोशिश हुई। 15 मिनट रुकें।"):LT("Wrong number or password.","नंबर या पासवर्ड गलत है।")},data:{}};
+ return SB.auth.setSession({access_token:r.data.access_token,refresh_token:r.data.refresh_token})}
+async function otpSend(){
+ const e=(S.email||"").trim().toLowerCase();
+ if(!/^\S+@\S+\.\S+$/.test(e)){S.err=LT("Enter your email to get a code.","कोड के लिए अपना ईमेल लिखें।");return render()}
+ S.err=t("wait");render();
+ let r;try{r=await SB.auth.signInWithOtp({email:e,options:{shouldCreateUser:false}})}catch(x){r={error:x}}
+ S.err=r.error?LT("Could not send the code. Try again later.","कोड नहीं भेजा जा सका। बाद में कोशिश करें।"):"";
+ if(!r.error){S.otp=e;S.code=""}render()}
+async function otpCheck(){
+ const c=(S.code||"").trim();if(!/^[0-9]{6,10}$/.test(c)){S.err=LT("Enter the code from your email.","ईमेल वाला कोड लिखें।");return render()}
+ S.err=t("wait");render();
+ let r;try{r=await SB.auth.verifyOtp({email:S.otp,token:c,type:"email"})}catch(x){r={error:x}}
+ if(r.error){S.err=LT("Wrong or expired code.","कोड गलत या पुराना है।");return render()}
+ S.otp="";S.code="";S.err="";S.pw="";S.user=r.data.user;prefill(S.user);S.mylist=null;S.svlist=null;render();ensureData();loadMy()}
+function otpHtml(){
+ if(!S.otp)return `<p style="margin-top:10px"><button class="btn2" onclick="otpSend()">${LT("Email me a login code","ईमेल पर लॉगिन कोड भेजें")}</button></p>`;
+ return `<label for="otp">${LT("Code sent to","कोड भेजा गया")} ${esc(S.otp)}</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" value="${esc(S.code||"")}" oninput="S.code=this.value"><p style="margin-top:10px"><button class="cta" style="width:100%" onclick="otpCheck()">${LT("Verify code","कोड जाँचें")}</button></p>`}
 function toast(m){const d=document.createElement("div");d.setAttribute("role","status");d.textContent=m;d.style.cssText="position:fixed;left:12px;right:12px;bottom:96px;z-index:60;background:#04181D;color:#fff;border-radius:14px;padding:14px;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
 /* Refresh keeps the same screen. Passwords and ID numbers are never saved. */
 const NAVK=["tab","sub","step","city","hub","type","model","pay","down","tenure","method","lang"];
@@ -424,7 +450,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="2.9";
+const APP_VER="3.0";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -594,23 +620,23 @@ function authCard(title,sub){
  return `<h1>${title}</h1><p class="sub">${sub}</p>${gBtn()}
  ${up?`<label for="nm">${t("name")}</label><input id="nm" type="text" maxlength="80" autocomplete="name" value="${esc(S.name)}" oninput="S.name=this.value">
  <label for="ph">${t("phone")}</label><input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" value="${esc(S.phone)}" oninput="S.phone=this.value">`:""}
- <label for="em">${t("email")}</label><input id="em" type="text" inputmode="email" autocapitalize="none" autocomplete="email" value="${esc(S.email||"")}" oninput="S.email=this.value">
+ <label for="em">${up?t("email"):idLabel()}</label><input id="em" type="text" inputmode="${up?"email":"text"}" autocapitalize="none" autocomplete="${up?"email":"username"}" value="${esc(S.email||"")}" oninput="S.email=this.value">
  <label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="${up?"new-password":"current-password"}" value="${esc(S.pw||"")}" oninput="S.pw=this.value">
  ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}${S.note?`<p class="m" style="color:var(--brand);font-weight:600">${esc(S.note)}</p>`:""}
  <p style="margin-top:14px"><button class="cta" style="width:100%" ${S.busy?"disabled":""} onclick="authGo()">${up?t("signup"):t("signinbtn")}</button></p>
- <p style="margin-top:10px"><button class="btn2" onclick="S.amode='${up?"in":"up"}';S.err='';render()">${up?t("signin"):t("tosignup")}</button>${up?"":` <button class="btn2" onclick="sendReset()">${t("forgot")}</button>`}</p>
+ <p style="margin-top:10px"><button class="btn2" onclick="S.amode='${up?"in":"up"}';S.err='';render()">${up?t("signin"):t("tosignup")}</button>${up?"":` <button class="btn2" onclick="sendReset()">${t("forgot")}</button>`}</p>${up?"":otpHtml()}
  <p class="m" style="margin-top:12px;font-size:13px">${t("agree")} <a href="terms.html">${t("tl")}</a> ${t("and")} <a href="privacy.html">${t("pl")}</a>.</p>`}
 async function authGo(){
  const e=(S.email||"").trim().toLowerCase(),up=S.amode==="up";
  if(up){if((S.name||"").trim().length<2){S.err=t("e_name");return render()}if(!/^[0-9]{10}$/.test(S.phone||"")){S.err=t("e_phone");return render()}}
- if(!/^\S+@\S+\.\S+$/.test(e)){S.err=t("e_mail");return render()}
+ if(!/^\S+@\S+\.\S+$/.test(e)&&!(!up&&isNum(e))){S.err=t("e_mail");return render()}
  if((S.pw||"").length<6){S.err=t("e_pw");return render()}
  S.busy=true;S.err=t("wait");render();
  try{
   let r;
   if(up){r=await SB.auth.signUp({email:e,password:S.pw,options:{data:{name:S.name.trim(),phone:S.phone}}});
    if(!r.error&&!r.data.session)r=await SB.auth.signInWithPassword({email:e,password:S.pw})}
-  else r=await SB.auth.signInWithPassword({email:e,password:S.pw});
+  else r=await signIn(e,S.pw);
   S.busy=false;if(r.error){S.err=r.error.message;return render()}
   S.user=r.data.user;prefill(S.user);S.err="";S.pw="";S.mylist=null;S.svlist=null;render();ensureData();loadMy()
  }catch(x){S.busy=false;S.err=t("fail");render()}}
