@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>VoltEase Exchange Admin</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#04181D">
+<style>body{margin:0;background:#EFF8F8;color:#0B2A33;font:16px/1.5 system-ui,sans-serif}header{background:#04181D;color:#fff;padding:14px;display:flex;gap:12px;align-items:center}header a{color:#fff;text-decoration:none}main{max-width:640px;margin:auto;padding:14px}.c{background:#fff;border:1px solid #cfe5e8;border-radius:16px;padding:14px;margin:0 0 12px}label{display:block;margin:10px 0 4px;font-size:14px}input,select,textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #cfe5e8;border-radius:12px;font:inherit;background:#fff;color:inherit}input[type=checkbox]{width:auto;margin-right:8px}button{border:0;border-radius:12px;background:#087887;color:#fff;font:700 15px system-ui;padding:12px 16px;margin:8px 6px 0 0}button.g{background:#e1f3f5;color:#087887}img.ph{width:96px;height:96px;object-fit:cover;border-radius:10px;margin:4px}small{color:#55727a}</style></head><body><header><a href="admin.html">← Admin</a><b>Exchange Management</b></header><main id="m"></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>
+const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),R=n=>"₹"+Number(n).toLocaleString("en-IN"),V=id=>$("#"+id).value.trim();
+const F=(id,l,a="")=>`<label for="${id}">${l}</label><input id="${id}" ${a}>`,Sel=(id,l,o)=>`<label for="${id}">${l}</label><select id="${id}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select>`;
+/* every photo is resized to JPEG before upload */
+async function jpg(f){const i=await createImageBitmap(f),k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.8))}
+
+const m=$("#m"),STS=["submitted","documents_ok","inspection","offered","accepted","declined","purchased","on_hold","rejected"],CHK=["RC owner / sale authority","Loan cleared","Chassis matches","Battery ownership","Body","Tyres","Brakes","Battery safe","Motor","Controller","Odometer","Ownership transfer done"];
+let reqs=[],extra={},list=[],cfg={};
+async function load(){
+ const u=(await SB.auth.getSession()).data.session?.user;
+ if(!u||!(await SB.from("admins").select("user_id").eq("user_id",u.id)).data?.length){m.innerHTML='<div class="c">Sign in as admin first.<br><button onclick="location.href=\'admin.html\'">Open admin</button></div>';return}
+ const [a,b,c,d]=await Promise.all([SB.from("exchange_requests").select("*").order("created_at",{ascending:false}).limit(200),SB.from("exchange_admin").select("*"),SB.from("used_listings").select("*").order("created_at",{ascending:false}),SB.from("app_settings").select("*")]);
+ if(a.error){m.textContent="Could not load.";return}
+ reqs=a.data;extra={};(b.data||[]).forEach(x=>extra[x.request_id]=x);list=c.data||[];(d.data||[]).forEach(x=>cfg[x.key]=x.value);draw()}
+function draw(){
+ m.innerHTML=`<div class="c"><b>Valuation rules (₹)</b>${F("ex_cap","Max value: swapping / battery not included",`type="number" value="${esc(cfg.ex_cap||9000)}"`)}${F("ex_own_base","Base value: EV with own battery (blank = no estimate)",`type="number" value="${esc(cfg.ex_own_base)}"`)}${F("ex_petrol_base","Base value: petrol (blank = no estimate)",`type="number" value="${esc(cfg.ex_petrol_base)}"`)}<button onclick="rules()">Save rules</button></div>
+ <h3>Requests (${reqs.length})</h3>${reqs.map(x=>`<div class="c"><b>${esc(x.code)}</b> · ${esc(x.kind)} · ${esc(x.status)}<br>${esc([x.brand,x.model,x.year,x.fuel,x.km+" km",x.owners+" owner",x.condition].join(" · "))}<br><small>${esc([x.battery_type,x.battery_owner,x.battery_info,x.motor_info].filter(Boolean).join(" · "))}<br>Chassis ${esc(x.chassis)} · ${x.loan?"LOAN PENDING":"no loan declared"} · ${esc(x.city)}<br>Estimate ${x.estimate!=null?R(x.estimate):"none"}</small><br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a><br><button class="g" onclick="openReq('${x.id}')">Open</button><div id="d_${x.id}"></div></div>`).join("")||"<p>No requests yet.</p>"}
+ <h3>Resale listings</h3>${list.map(x=>`<div class="c"><b>${esc(x.title)}</b> · ${R(x.price)} · ${x.status}<br>${["listed","sold","draft"].filter(s=>s!==x.status).map(s=>`<button class="g" onclick="mark('${x.id}','${s}')">${s}</button>`).join("")}</div>`).join("")}
+ <div class="c"><b>Add refurbished scooter</b>${F("lt","Title")}${F("ld","Details")}${F("lp","Price",'type="number"')}${F("lw","Warranty months",'type="number" value="0"')}${F("lf","Photo",'type="file" accept="image/*"')}<label><input type="checkbox" id="lq">Safety and quality check passed</label><button onclick="addList()">List for sale</button></div>`}
+const ok=r=>{if(r.error){alert(r.error.message);return false}return true};
+async function rules(){for(const k of["ex_cap","ex_own_base","ex_petrol_base"])if(!ok(await SB.from("app_settings").upsert({key:k,value:V(k)},{onConflict:"key"})))return;alert("Saved");load()}
+async function openReq(id){
+ const x=reqs.find(r=>r.id===id),e=extra[id]||{checks:{}},box=$("#d_"+id);box.textContent="Loading…";
+ const dir=x.user_id+"/"+id,f=(await SB.storage.from("exchange").list(dir)).data||[];
+ const urls=f.length?(await SB.storage.from("exchange").createSignedUrls(f.map(o=>dir+"/"+o.name),600)).data||[]:[];
+ const h=(await SB.from("exchange_history").select("at,action").eq("request_id",id).order("at")).data||[];
+ box.innerHTML=urls.map((u,i)=>`<a href="${esc(u.signedUrl)}" target="_blank"><img class="ph" src="${esc(u.signedUrl)}" alt="${esc(f[i].name)}"><small>${esc(f[i].name.split("-")[0])}</small></a>`).join("")+CHK.map((c,i)=>`<label><input type="checkbox" id="k${i}_${id}" ${e.checks?.[c]?"checked":""}>${c}</label>`).join("")+F("w_"+id,"Workshop job / parts",`value="${esc(e.workshop)}"`)+F("c_"+id,"Refurbishment cost",`type="number" value="${esc(e.refurb_cost)}"`)+F("n_"+id,"Private note",`value="${esc(e.note)}"`)+Sel("st_"+id,"Status",STS.map(s=>[s,s]))+F("o_"+id,"Final offer ₹",`type="number" value="${esc(x.offer)}"`)+Sel("p_"+id,"Payment",[["pending","pending"],["paid","paid"]])+`<button onclick="save('${id}')">Save</button><p><small>${h.map(r=>new Date(r.at).toLocaleString("en-IN")+" — "+esc(r.action)).join("<br>")}</small></p>`;
+ $("#st_"+id).value=x.status;$("#p_"+id).value=x.payment_status}
+async function save(id){
+ const status=V("st_"+id),offer=V("o_"+id)===""?null:+V("o_"+id),checks={};CHK.forEach((c,i)=>checks[c]=$(`#k${i}_${id}`).checked);
+ if(status==="offered"&&offer==null)return alert("Enter the final offer.");
+ if(status==="purchased"&&!CHK.slice(0,4).every(c=>checks[c]))return alert("Check ownership, loan, chassis and battery first.");
+ if(!ok(await SB.from("exchange_admin").upsert({request_id:id,checks,workshop:V("w_"+id),note:V("n_"+id),refurb_cost:V("c_"+id)===""?null:+V("c_"+id)})))return;
+ if(!ok(await SB.from("exchange_requests").update({status,offer,payment_status:V("p_"+id)}).eq("id",id)))return;alert("Saved");load()}
+async function mark(id,status){if(ok(await SB.from("used_listings").update({status}).eq("id",id)))load()}
+async function addList(){
+ const title=V("lt"),price=+V("lp"),f=$("#lf").files[0];if(!title||!(price>0))return alert("Title and price are needed.");
+ if(!$("#lq").checked)return alert("Only scooters that passed the safety check can be listed.");
+ let photo_url=null;if(f){const p=Date.now()+".jpg",r=await SB.storage.from("listings").upload(p,await jpg(f),{contentType:"image/jpeg"});if(!ok(r))return;photo_url=SB.storage.from("listings").getPublicUrl(p).data.publicUrl}
+ if(ok(await SB.from("used_listings").insert({title,price,details:V("ld"),warranty_months:+V("lw")||0,photo_url,qc_passed:true,status:"listed"})))load()}
+load();
+</script></body></html>
