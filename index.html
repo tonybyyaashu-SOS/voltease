@@ -474,7 +474,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="3.6";
+const APP_VER="3.7";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -696,7 +696,7 @@ function callSupport(){const ph=digits(SET.support_phone);if(ph)location.href="t
 function serviceView(){
  const sb=S.sub||"";
  if(sb===""){return `<div class="svh">${ico("wrench")}</div><h1>${t("svT")}</h1><p class="sub">${t("svS")}</p>
-  ${rowBtn("cal",t("sv1"),t("sv1d"),"openTab('service','book')")}${rowBtn("alert",t("sv2"),t("sv2d"),"openTab('service','repair')")}${rowBtn("help",t("sv3"),t("sv3d"),"openTab('service','breakdown')")}${rowBtn("pin",t("sv4"),t("sv4d"),"openTab('service','track')")}${rowBtn("pin",L2("Nearest Hub","नज़दीकी हब"),L2("Find and call a hub","हब ढूँढें और कॉल करें"),"openTab('service','near')")}${rowBtn("list",L2("Service History","सर्विस हिस्ट्री"),L2("Records, invoices, next service","रिकॉर्ड, रसीद, अगली सर्विस"),"location.href='service-history.html'")}${rowBtn("list",L2("Live Chat","लाइव चैट"),L2("Chat with VoltEase","VoltEase से बात करें"),"location.href='chat.html'")}${rowBtn("list",L2("Refer a Friend","दोस्त को बुलाएँ"),L2("Your referral card","आपका रेफ़रल कार्ड"),"location.href='refer.html'")}${rowBtn("pin",L2("Exchange","एक्सचेंज"),L2("Sell, exchange or buy refurbished","बेचें, बदलें या रीफर्बिश्ड खरीदें"),"location.href='exchange.html'")}
+  ${rowBtn("cal",t("sv1"),t("sv1d"),"openTab('service','book')")}${rowBtn("alert",t("sv2"),t("sv2d"),"openTab('service','repair')")}${rowBtn("help",t("sv3"),t("sv3d"),"openTab('service','breakdown')")}${rowBtn("pin",t("sv4"),t("sv4d"),"openTab('service','track')")}${rowBtn("pin",L2("Nearest Hub","नज़दीकी हब"),L2("Find and call a hub","हब ढूँढें और कॉल करें"),"openTab('service','near')")}${rowBtn("list",L2("Service History","सर्विस हिस्ट्री"),L2("Records, invoices, next service","रिकॉर्ड, रसीद, अगली सर्विस"),"location.href='service-history.html'")}${rowBtn("tool",L2("Service Progress & Parts","सर्विस की स्थिति और पार्ट"),"","location.href='more.html#progress'")}${rowBtn("list",L2("Live Chat","लाइव चैट"),L2("Chat with VoltEase","VoltEase से बात करें"),"location.href='chat.html'")}${rowBtn("list",L2("Refer a Friend","दोस्त को बुलाएँ"),L2("Your referral card","आपका रेफ़रल कार्ड"),"location.href='refer.html'")}${rowBtn("pin",L2("Exchange","एक्सचेंज"),L2("Sell, exchange or buy refurbished","बेचें, बदलें या रीफर्बिश्ड खरीदें"),"location.href='exchange.html'")}
   <p style="margin-top:16px"><button class="cta" style="width:100%" onclick="callSupport()">☎ ${t("callsup")}</button></p>`}
  if(sb==="near")return subHead(L2("Nearest Hub","नज़दीकी हब"))+nearHtml();
  const titles={book:t("sv1"),repair:t("sv2"),breakdown:t("sv3"),track:t("sv4")};
@@ -775,7 +775,7 @@ function profileView(){
  ${vidHtml()}
  ${pushHtml()}
  ${S.adm===S.user.id?rowBtn("sliders",S.lang==="hi"?"एडमिन पैनल":"Admin panel",S.lang==="hi"?"बुकिंग और कीमत संभालें":"Manage bookings and prices","location.href='admin.html'"):""}
- ${rowBtn("list",L2("My Scooters","मेरी स्कूटर"),"","openTab('profile','scooters')")}${rowBtn("list",t("pf1"),"","openTab('profile','bookings')")}${rowBtn("doc",t("pf2"),"","openTab('profile','docs')")}${rowBtn("rupee",t("pf3"),"","openTab('profile','pay')")}${rowBtn("gift",t("pf4"),"","location.href='refer.html'")}${rowBtn("sliders",t("pf5"),"","openTab('profile','settings')")}${rowBtn("help",t("pf6"),"","openHelp()")}${rowBtn("info",t("pf7"),"","openTab('profile','about')")}
+ ${rowBtn("list",L2("Feedback, Activity & Notifications","फ़ीडबैक, गतिविधि और सूचना"),"","location.href='more.html'")}${rowBtn("list",L2("My Scooters","मेरी स्कूटर"),"","openTab('profile','scooters')")}${rowBtn("list",t("pf1"),"","openTab('profile','bookings')")}${rowBtn("doc",t("pf2"),"","openTab('profile','docs')")}${rowBtn("rupee",t("pf3"),"","openTab('profile','pay')")}${rowBtn("gift",t("pf4"),"","location.href='refer.html'")}${rowBtn("sliders",t("pf5"),"","openTab('profile','settings')")}${rowBtn("help",t("pf6"),"","openHelp()")}${rowBtn("info",t("pf7"),"","openTab('profile','about')")}
  <button class="li danger" onclick="logout()"><span class="ic">${ico("logout")}</span><span><b>${t("pf8")}</b></span><span class="ch">${ico("chev")}</span></button>`}
 function bookingsHtml(){
  const L=S.mylist;
