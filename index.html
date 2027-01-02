@@ -370,6 +370,7 @@ function render(){
 }
 function reset(){Object.assign(S,{step:0,city:"",hub:"",type:"",model:"",err:""});var k=HD;HD=0;render();window.scrollTo(0,0);if(k>0){try{history.go(-k)}catch(x){}}}
 const $=s=>document.querySelector(s);
+try{const rc=new URLSearchParams(location.search).get("ref");if(/^[A-Z0-9]{7}$/.test(rc||""))localStorage.setItem("ve_ref",rc)}catch(x){}
 const digits=v=>String(v||"").replace(/\D/g,"");
 const waNum=v=>{const d=digits(v);return d.length===10?"91"+d:d};
 function openHelp(){
@@ -451,7 +452,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="3.2";
+const APP_VER="3.4";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -616,6 +617,7 @@ function pushHtml(){
  return `<div class="li" style="display:block;text-align:center"><b>${L2("Notifications are ON","नोटिफिकेशन चालू है")}</b><br><small>${L2("To turn off, use your phone settings.","बंद करने के लिए फोन की सेटिंग में जाएँ।")}</small></div>`}
 function ensureData(){
  if(!S.user)return;
+ try{const c=localStorage.getItem("ve_ref");if(c)SB.rpc("apply_ref",{c}).then(r=>{if(!r.error)localStorage.removeItem("ve_ref")})}catch(x){}
  autoPush();
  if(S.tab==="profile"){checkAdmin();loadAvatar();loadVid();loadPush();if(S.sub==="scooters"){if(S.svlist==null)loadSvc();loadWar()}}
  if(S.tab==="profile"&&S.mylist==null)loadMy();
@@ -672,7 +674,7 @@ function callSupport(){const ph=digits(SET.support_phone);if(ph)location.href="t
 function serviceView(){
  const sb=S.sub||"";
  if(sb===""){return `<div class="svh">${ico("wrench")}</div><h1>${t("svT")}</h1><p class="sub">${t("svS")}</p>
-  ${rowBtn("cal",t("sv1"),t("sv1d"),"openTab('service','book')")}${rowBtn("alert",t("sv2"),t("sv2d"),"openTab('service','repair')")}${rowBtn("help",t("sv3"),t("sv3d"),"openTab('service','breakdown')")}${rowBtn("pin",t("sv4"),t("sv4d"),"openTab('service','track')")}${rowBtn("pin",L2("Nearest Hub","नज़दीकी हब"),L2("Find and call a hub","हब ढूँढें और कॉल करें"),"openTab('service','near')")}${rowBtn("pin",L2("Exchange","एक्सचेंज"),L2("Sell, exchange or buy refurbished","बेचें, बदलें या रीफर्बिश्ड खरीदें"),"location.href='exchange.html'")}
+  ${rowBtn("cal",t("sv1"),t("sv1d"),"openTab('service','book')")}${rowBtn("alert",t("sv2"),t("sv2d"),"openTab('service','repair')")}${rowBtn("help",t("sv3"),t("sv3d"),"openTab('service','breakdown')")}${rowBtn("pin",t("sv4"),t("sv4d"),"openTab('service','track')")}${rowBtn("pin",L2("Nearest Hub","नज़दीकी हब"),L2("Find and call a hub","हब ढूँढें और कॉल करें"),"openTab('service','near')")}${rowBtn("list",L2("Service History","सर्विस हिस्ट्री"),L2("Records, invoices, next service","रिकॉर्ड, रसीद, अगली सर्विस"),"location.href='service-history.html'")}${rowBtn("list",L2("Live Chat","लाइव चैट"),L2("Chat with VoltEase","VoltEase से बात करें"),"location.href='chat.html'")}${rowBtn("list",L2("Refer a Friend","दोस्त को बुलाएँ"),L2("Your referral card","आपका रेफ़रल कार्ड"),"location.href='refer.html'")}${rowBtn("pin",L2("Exchange","एक्सचेंज"),L2("Sell, exchange or buy refurbished","बेचें, बदलें या रीफर्बिश्ड खरीदें"),"location.href='exchange.html'")}
   <p style="margin-top:16px"><button class="cta" style="width:100%" onclick="callSupport()">☎ ${t("callsup")}</button></p>`}
  if(sb==="near")return subHead(L2("Nearest Hub","नज़दीकी हब"))+nearHtml();
  const titles={book:t("sv1"),repair:t("sv2"),breakdown:t("sv3"),track:t("sv4")};
