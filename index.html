@@ -158,6 +158,8 @@ textarea,input[type=date]{width:100%;font:500 16px Hind,sans-serif;color:var(--i
 .hr{display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px;margin:0 0 20px;background:#FFF4D6;color:#04181D}.hr button{margin-left:auto;background:#04181D;color:#fff}
 body.home0 #bar{display:none!important}
 </style>
+<style>body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}img,a{-webkit-user-drag:none}</style>
+<script>document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()});</script>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><img src="intro.jpg" alt=""></div>
@@ -483,7 +485,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="3.8";
+const APP_VER="3.9";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
