@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>VoltEase Service History</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#04181D">
+<style>body{margin:0;background:#EFF8F8;color:#0B2A33;font:16px/1.5 system-ui,sans-serif}header{background:#04181D;color:#fff;padding:14px;display:flex;gap:12px;align-items:center}header a{color:#fff;text-decoration:none}main{max-width:640px;margin:auto;padding:14px}.c{background:#fff;border:1px solid #cfe5e8;border-radius:16px;padding:14px;margin:0 0 12px}label{display:block;margin:10px 0 4px;font-size:14px}input,select,textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #cfe5e8;border-radius:12px;font:inherit;background:#fff;color:inherit}input[type=checkbox]{width:auto;margin-right:8px}button{border:0;border-radius:12px;background:#087887;color:#fff;font:700 15px system-ui;padding:12px 16px;margin:8px 6px 0 0}button.g{background:#e1f3f5;color:#087887}img.ph{width:96px;height:96px;object-fit:cover;border-radius:10px;margin:4px}small{color:#55727a}</style></head><body><header><a href="./">← Back</a><b>Service History · सर्विस हिस्ट्री</b></header><main id="m">Loading…</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>
+const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),R=n=>"₹"+Number(n).toLocaleString("en-IN"),V=id=>$("#"+id).value.trim();
+const F=(id,l,a="")=>`<label for="${id}">${l}</label><input id="${id}" ${a}>`,Sel=(id,l,o)=>`<label for="${id}">${l}</label><select id="${id}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select>`;
+/* every photo is resized to JPEG before upload */
+async function jpg(f){const i=await createImageBitmap(f),k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.8))}
+
+const m=$("#m"),D=d=>d?d.split("-").reverse().join("/"):"";
+async function load(){
+ const u=(await SB.auth.getSession()).data.session?.user;
+ if(!u){m.innerHTML='<div class="c">Please sign in first. पहले लॉगिन करें।<br><button onclick="location.href=\'./\'">Open app</button></div>';return}
+ const r=await SB.from("service_records").select("*").eq("user_id",u.id).order("service_date",{ascending:false});
+ if(r.error){m.innerHTML='<div class="c">Could not load. Check internet.<br><button onclick="load()">Try again</button></div>';return}
+ m.innerHTML=r.data.map(x=>`<div class="c"><b>${D(x.service_date)}</b> · ${x.status==="completed"?"Completed":"In progress"}<br>${esc(x.centre)} ${x.request_code?"· "+esc(x.request_code):""}<p>${esc(x.work)}</p>${x.parts?`<small>Parts: ${esc(x.parts)}</small><br>`:""}<small>Charges: ${R(x.charges)}</small>${x.tech_note?`<br><small>Technician: ${esc(x.tech_note)}</small>`:""}${x.next_service?`<br><b>Next service: ${D(x.next_service)}</b>`:""}${x.invoice_path?`<br><button class="g" onclick="inv('${esc(x.invoice_path)}')">Invoice / रसीद</button>`:""}</div>`).join("")||'<div class="c">No service records yet. अभी कोई रिकॉर्ड नहीं।</div>'}
+async function inv(p){const r=await SB.storage.from("invoices").createSignedUrl(p,300);if(r.error)return alert("Could not open invoice.");location.href=r.data.signedUrl}
+load();
+</script></body></html>

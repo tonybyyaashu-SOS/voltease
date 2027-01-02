@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>VoltEase Service Records</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#04181D">
+<style>body{margin:0;background:#EFF8F8;color:#0B2A33;font:16px/1.5 system-ui,sans-serif}header{background:#04181D;color:#fff;padding:14px;display:flex;gap:12px;align-items:center}header a{color:#fff;text-decoration:none}main{max-width:640px;margin:auto;padding:14px}.c{background:#fff;border:1px solid #cfe5e8;border-radius:16px;padding:14px;margin:0 0 12px}label{display:block;margin:10px 0 4px;font-size:14px}input,select,textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #cfe5e8;border-radius:12px;font:inherit;background:#fff;color:inherit}input[type=checkbox]{width:auto;margin-right:8px}button{border:0;border-radius:12px;background:#087887;color:#fff;font:700 15px system-ui;padding:12px 16px;margin:8px 6px 0 0}button.g{background:#e1f3f5;color:#087887}img.ph{width:96px;height:96px;object-fit:cover;border-radius:10px;margin:4px}small{color:#55727a}</style></head><body><header><a href="admin.html">← Admin</a><b>Service Records</b></header><main id="m">Loading…</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>
+const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),R=n=>"₹"+Number(n).toLocaleString("en-IN"),V=id=>$("#"+id).value.trim();
+const F=(id,l,a="")=>`<label for="${id}">${l}</label><input id="${id}" ${a}>`,Sel=(id,l,o)=>`<label for="${id}">${l}</label><select id="${id}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select>`;
+/* every photo is resized to JPEG before upload */
+async function jpg(f){const i=await createImageBitmap(f),k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.8))}
+
+const m=$("#m");let bk=[],recs=[],edit=null;
+async function load(){
+ const u=(await SB.auth.getSession()).data.session?.user;
+ if(!u||!(await SB.from("admins").select("user_id").eq("user_id",u.id)).data?.length){m.innerHTML='<div class="c">Sign in as admin first.<br><button onclick="location.href=\'admin.html\'">Open admin</button></div>';return}
+ const [a,b]=await Promise.all([SB.from("admin_bookings").select("*").order("created_at",{ascending:false}).limit(500),SB.from("service_records").select("*").order("service_date",{ascending:false}).limit(200)]);
+ if(a.error||b.error){m.textContent="Could not load.";return}bk=a.data;recs=b.data;edit=null;draw()}
+const name=id=>{const b=bk.find(x=>x.id===id);return b?b.booking_code+" · "+b.customer_name:""};
+function draw(){
+ const e=edit||{},v=k=>`value="${esc(e[k])}"`;
+ m.innerHTML=`<div class="c"><b>${edit?"Edit record":"New service record"}</b>${Sel("bk","Booking",bk.map(b=>[b.id,esc(b.booking_code+" · "+b.customer_name)]))}${F("request_code","Service request number (optional)",v("request_code"))}${F("service_date","Service date",`type="date" value="${esc(e.service_date||new Date().toISOString().slice(0,10))}"`)}${F("centre","Service centre",v("centre"))}${F("work","What was repaired",v("work"))}${F("parts","Parts replaced",v("parts"))}${F("charges","Charges ₹",`type="number" value="${esc(e.charges||0)}"`)}${F("tech_note","Technician note (customer sees this)",v("tech_note"))}${F("next_service","Next service date",`type="date" value="${esc(e.next_service)}"`)}${F("file","Invoice (photo or PDF)",'type="file" accept="image/jpeg,image/png,application/pdf"')}${Sel("status","Status",[["completed","Completed"],["in_progress","In progress"]])}<label><input type="checkbox" id="note" checked>Notify this customer</label><button id="go" onclick="save()">Save</button>${edit?'<button class="g" onclick="edit=null;draw()">Cancel</button>':""}</div>`+recs.map(x=>`<div class="c"><b>${esc(name(x.booking_id))}</b><br>${esc(x.service_date)} · ${esc(x.work)} · ${R(x.charges)} · ${x.status}<br><button class="g" onclick="pick('${x.id}')">Edit</button></div>`).join("");
+ if(edit){$("#bk").value=e.booking_id;$("#status").value=e.status}}
+function pick(id){edit=recs.find(x=>x.id===id);draw();scrollTo(0,0)}
+async function save(){
+ const d={booking_id:V("bk"),charges:+V("charges")||0,status:V("status")};
+ ["request_code","service_date","centre","work","parts","tech_note","next_service"].forEach(k=>d[k]=V(k)||null);
+ if(!d.booking_id||!d.service_date||!d.centre||!d.work)return alert("Booking, date, centre and repair details are needed.");
+ $("#go").disabled=true;const fail=t=>{alert(t);$("#go").disabled=false};
+ const owner=(await SB.from("bookings").select("user_id").eq("id",d.booking_id).maybeSingle()).data?.user_id;
+ const f=$("#file").files[0];
+ if(f){if(!owner)return fail("This booking has no customer account.");const p=owner+"/"+Date.now()+"."+(f.type==="application/pdf"?"pdf":f.type==="image/png"?"png":"jpg"),u=await SB.storage.from("invoices").upload(p,f,{contentType:f.type});if(u.error)return fail(u.error.message);d.invoice_path=p}
+ const q=SB.from("service_records"),r=edit?await q.update(d).eq("id",edit.id):await q.insert(d);
+ if(r.error)return fail(r.error.message);
+ let msg="Saved";
+ if($("#note").checked&&owner){const c=(await SB.from("customer_ids").select("vid").eq("user_id",owner).maybeSingle()).data;const s=c&&await SB.functions.invoke("push",{body:{action:"one",vid:c.vid,title:"VoltEase Service",body:d.status==="completed"?"Your service record is ready. See Service History.":"Your scooter service is in progress."}});msg+=s?.data?.sent?" and customer notified":". Notification was not delivered"}
+ alert(msg);load()}
+load();
+</script></body></html>
