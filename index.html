@@ -452,7 +452,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="3.4";
+const APP_VER="3.5";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -753,7 +753,7 @@ function profileView(){
  ${vidHtml()}
  ${pushHtml()}
  ${S.adm===S.user.id?rowBtn("sliders",S.lang==="hi"?"एडमिन पैनल":"Admin panel",S.lang==="hi"?"बुकिंग और कीमत संभालें":"Manage bookings and prices","location.href='admin.html'"):""}
- ${rowBtn("list",L2("My Scooters","मेरी स्कूटर"),"","openTab('profile','scooters')")}${rowBtn("list",t("pf1"),"","openTab('profile','bookings')")}${rowBtn("doc",t("pf2"),"","openTab('profile','docs')")}${rowBtn("rupee",t("pf3"),"","openTab('profile','pay')")}${rowBtn("gift",t("pf4"),"","openTab('profile','rewards')")}${rowBtn("sliders",t("pf5"),"","openTab('profile','settings')")}${rowBtn("help",t("pf6"),"","openHelp()")}${rowBtn("info",t("pf7"),"","openTab('profile','about')")}
+ ${rowBtn("list",L2("My Scooters","मेरी स्कूटर"),"","openTab('profile','scooters')")}${rowBtn("list",t("pf1"),"","openTab('profile','bookings')")}${rowBtn("doc",t("pf2"),"","openTab('profile','docs')")}${rowBtn("rupee",t("pf3"),"","openTab('profile','pay')")}${rowBtn("gift",t("pf4"),"","location.href='refer.html'")}${rowBtn("sliders",t("pf5"),"","openTab('profile','settings')")}${rowBtn("help",t("pf6"),"","openHelp()")}${rowBtn("info",t("pf7"),"","openTab('profile','about')")}
  <button class="li danger" onclick="logout()"><span class="ic">${ico("logout")}</span><span><b>${t("pf8")}</b></span><span class="ch">${ico("chev")}</span></button>`}
 function bookingsHtml(){
  const L=S.mylist;
