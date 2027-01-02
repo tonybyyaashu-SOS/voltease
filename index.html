@@ -156,6 +156,7 @@ textarea,input[type=date]{width:100%;font:500 16px Hind,sans-serif;color:var(--i
 .hx button,.hr button{border:0;border-radius:30px;padding:10px 16px;background:#FFC93C;color:#04181D;font:700 13px Sora,sans-serif}
 .hq{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.hq button{border:0;background:none;color:#087887;font:700 13px Sora,sans-serif}
 .hr{display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px;margin:0 0 20px;background:#FFF4D6;color:#04181D}.hr button{margin-left:auto;background:#04181D;color:#fff}
+body.home0 #bar{display:none!important}
 </style>
 </head>
 <body>
@@ -203,6 +204,14 @@ Object.assign(T.hi,{tbHome:"होम",tbService:"सर्विस",tbMember:"
 const SB=supabase.createClient("https://exnmmufuyqnimmsvqffx.supabase.co","sb_publishable_YB9zZ4YU0ZrvAHnS-shBJQ_qhcttFJ0");
 const S={mode:"up",name:"",phone:"",email:"",pw:"",busy:false,lang:"en",step:0,city:"",hub:"",type:"",model:"",pay:"monthly",down:0,tenure:9,aad:"",pan:"",f1:"",f2:"",ok:false,method:"upi",err:"",id:""};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Extra languages: anything not translated shows in English */
+const EN25="Explore Scooters|EMI / Rent|Pickup at Hub|KYC at Hub|Support|Exchange Scooty|Exchange Now|Quick Access|See All|Service History|Referral Rewards|Live Chat|Language|Refer a Friend|Invite|Home|Service|Membership|Profile|Continue|Where and how?|Pickup city|Select city|Plan type|Ride electric. Pay easy.".split("|"),LANGS={"en": "English", "hi": "हिन्दी", "bn": "বাংলা", "mr": "मराठी", "te": "తెలుగు", "ta": "தமிழ்", "gu": "ગુજરાતી", "kn": "ಕನ್ನಡ", "ml": "മലയാളം", "pa": "ਪੰਜਾਬੀ", "mai": "मैथिली"},X={};
+Object.entries({"bn": "স্কুটার দেখুন|EMI / ভাড়া|হাব থেকে পিকআপ|হাবে KYC|সহায়তা|স্কুটি এক্সচেঞ্জ|এখনই বদলান|দ্রুত অ্যাক্সেস|সব দেখুন|সার্ভিস ইতিহাস|রেফারেল পুরস্কার|লাইভ চ্যাট|ভাষা|বন্ধুকে আমন্ত্রণ|আমন্ত্রণ|হোম|সার্ভিস|সদস্যপদ|প্রোফাইল|এগিয়ে যান|কোথায় এবং কীভাবে?|পিকআপ শহর|শহর বাছুন|প্ল্যানের ধরন|ইলেকট্রিক চালান। সহজে দিন।", "mr": "स्कूटर पाहा|EMI / भाडे|हबवरून पिकअप|हबवर KYC|मदत|स्कूटी एक्सचेंज|आता बदला|झटपट पर्याय|सर्व पाहा|सर्व्हिस इतिहास|रेफरल बक्षीस|लाइव्ह चॅट|भाषा|मित्राला बोलवा|बोलवा|होम|सर्व्हिस|सदस्यत्व|प्रोफाइल|पुढे|कुठे आणि कसे?|पिकअप शहर|शहर निवडा|प्लॅन प्रकार|इलेक्ट्रिक चालवा. सोपे भरा.", "te": "స్కూటర్లు చూడండి|EMI / అద్దె|హబ్ వద్ద పికప్|హబ్ వద్ద KYC|సహాయం|స్కూటీ ఎక్స్ఛేంజ్|ఇప్పుడే మార్చండి|త్వరిత యాక్సెస్|అన్నీ చూడండి|సర్వీస్ చరిత్ర|రెఫరల్ బహుమతులు|లైవ్ చాట్|భాష|స్నేహితుడిని పిలవండి|పిలవండి|హోమ్|సర్వీస్|సభ్యత్వం|ప్రొఫైల్|కొనసాగించు|ఎక్కడ, ఎలా?|పికప్ నగరం|నగరం ఎంచుకోండి|ప్లాన్ రకం|ఎలక్ట్రిక్ నడపండి. సులభంగా చెల్లించండి.", "ta": "ஸ்கூட்டர்களைப் பார்க்க|EMI / வாடகை|ஹப்பில் பிக்அப்|ஹப்பில் KYC|உதவி|ஸ்கூட்டி மாற்றம்|இப்போது மாற்று|விரைவு அணுகல்|அனைத்தும்|சர்வீஸ் வரலாறு|பரிந்துரை பரிசுகள்|நேரடி அரட்டை|மொழி|நண்பரை அழைக்க|அழை|முகப்பு|சர்வீஸ்|உறுப்பினர்|சுயவிவரம்|தொடரவும்|எங்கே, எப்படி?|பிக்அப் நகரம்|நகரத்தைத் தேர்வுசெய்|திட்ட வகை|மின்சாரத்தில் ஓட்டுங்கள். எளிதாகச் செலுத்துங்கள்.", "gu": "સ્કૂટર જુઓ|EMI / ભાડું|હબ પરથી પિકઅપ|હબ પર KYC|મદદ|સ્કૂટી એક્સચેન્જ|હમણાં બદલો|ઝડપી ઍક્સેસ|બધું જુઓ|સર્વિસ ઇતિહાસ|રેફરલ ઇનામ|લાઇવ ચેટ|ભાષા|મિત્રને બોલાવો|બોલાવો|હોમ|સર્વિસ|સભ્યપદ|પ્રોફાઇલ|આગળ વધો|ક્યાં અને કેવી રીતે?|પિકઅપ શહેર|શહેર પસંદ કરો|પ્લાનનો પ્રકાર|ઇલેક્ટ્રિક ચલાવો. સરળ ચૂકવો.", "kn": "ಸ್ಕೂಟರ್ ನೋಡಿ|EMI / ಬಾಡಿಗೆ|ಹಬ್‌ನಲ್ಲಿ ಪಿಕಪ್|ಹಬ್‌ನಲ್ಲಿ KYC|ಸಹಾಯ|ಸ್ಕೂಟಿ ಎಕ್ಸ್‌ಚೇಂಜ್|ಈಗ ಬದಲಿಸಿ|ತ್ವರಿತ ಪ್ರವೇಶ|ಎಲ್ಲಾ ನೋಡಿ|ಸರ್ವಿಸ್ ಇತಿಹಾಸ|ರೆಫರಲ್ ಬಹುಮಾನ|ಲೈವ್ ಚಾಟ್|ಭಾಷೆ|ಸ್ನೇಹಿತರನ್ನು ಕರೆಯಿರಿ|ಕರೆಯಿರಿ|ಮುಖಪುಟ|ಸರ್ವಿಸ್|ಸದಸ್ಯತ್ವ|ಪ್ರೊಫೈಲ್|ಮುಂದುವರಿಸಿ|ಎಲ್ಲಿ ಮತ್ತು ಹೇಗೆ?|ಪಿಕಪ್ ನಗರ|ನಗರ ಆಯ್ಕೆಮಾಡಿ|ಪ್ಲಾನ್ ವಿಧ|ಎಲೆಕ್ಟ್ರಿಕ್ ಓಡಿಸಿ. ಸುಲಭವಾಗಿ ಪಾವತಿಸಿ.", "ml": "സ്കൂട്ടറുകൾ കാണുക|EMI / വാടക|ഹബ്ബിൽ പിക്കപ്പ്|ഹബ്ബിൽ KYC|സഹായം|സ്കൂട്ടി എക്സ്ചേഞ്ച്|ഇപ്പോൾ മാറ്റൂ|ദ്രുത ആക്സസ്|എല്ലാം കാണുക|സർവീസ് ചരിത്രം|റഫറൽ സമ്മാനം|ലൈവ് ചാറ്റ്|ഭാഷ|സുഹൃത്തിനെ ക്ഷണിക്കൂ|ക്ഷണിക്കൂ|ഹോം|സർവീസ്|അംഗത്വം|പ്രൊഫൈൽ|തുടരുക|എവിടെ, എങ്ങനെ?|പിക്കപ്പ് നഗരം|നഗരം തിരഞ്ഞെടുക്കൂ|പ്ലാൻ തരം|ഇലക്ട്രിക് ഓടിക്കൂ. എളുപ്പം അടയ്ക്കൂ.", "pa": "ਸਕੂਟਰ ਵੇਖੋ|EMI / ਕਿਰਾਇਆ|ਹੱਬ ਤੋਂ ਪਿਕਅੱਪ|ਹੱਬ 'ਤੇ KYC|ਮਦਦ|ਸਕੂਟੀ ਐਕਸਚੇਂਜ|ਹੁਣੇ ਬਦਲੋ|ਤੁਰੰਤ ਪਹੁੰਚ|ਸਭ ਵੇਖੋ|ਸਰਵਿਸ ਇਤਿਹਾਸ|ਰੈਫ਼ਰਲ ਇਨਾਮ|ਲਾਈਵ ਚੈਟ|ਭਾਸ਼ਾ|ਦੋਸਤ ਨੂੰ ਬੁਲਾਓ|ਬੁਲਾਓ|ਹੋਮ|ਸਰਵਿਸ|ਮੈਂਬਰਸ਼ਿਪ|ਪ੍ਰੋਫ਼ਾਈਲ|ਅੱਗੇ ਵਧੋ|ਕਿੱਥੇ ਅਤੇ ਕਿਵੇਂ?|ਪਿਕਅੱਪ ਸ਼ਹਿਰ|ਸ਼ਹਿਰ ਚੁਣੋ|ਪਲਾਨ ਦੀ ਕਿਸਮ|ਇਲੈਕਟ੍ਰਿਕ ਚਲਾਓ। ਸੌਖਾ ਭਰੋ।", "mai": "स्कूटर देखू|EMI / भाड़ा|हब सँ पिकअप|हब पर KYC|मदति|स्कूटी एक्सचेंज|एखन बदलू|झटपट विकल्प|सभ देखू|सर्विस इतिहास|रेफरल इनाम|लाइव चैट|भाषा|मित्र केँ बजाउ|बजाउ|होम|सर्विस|सदस्यता|प्रोफाइल|आगू बढ़ू|कतय आ कोना?|पिकअप शहर|शहर चुनू|प्लान प्रकार|इलेक्ट्रिक चलाउ। आसानी सँ भरू।"}).forEach(([c,v])=>{const a=v.split("|");X[c]={};EN25.forEach((e,i)=>X[c][e]=a[i]);T[c]={...T.en};Object.keys(T.en).forEach(k=>{if(X[c][T.en[k]])T[c][k]=X[c][T.en[k]]})});
+const tr=(en,hi)=>S.lang==="en"?en:S.lang==="hi"?hi:((X[S.lang]||{})[en]||en);
+function pickLang(){const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;align-items:flex-end";
+ d.innerHTML=`<div style="width:100%;max-height:75%;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.entries(LANGS).map(([c,n])=>`<button class="chip ${S.lang===c?"sel":""}" data-l="${c}">${n}</button>`).join("")}</div>`;
+ d.onclick=e=>{const c=e.target.dataset.l;d.remove();if(c)setLang(c)};document.body.appendChild(d)}
+function kycInfo(){openTab("service","near");toast(tr("For KYC bring Aadhaar, PAN, driving licence and a photo to the hub.","KYC के लिए आधार, PAN, ड्राइविंग लाइसेंस और फोटो हब पर लाएँ।"))}
 const t=k=>T[S.lang][k], R=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 const mod=()=>M.find(m=>m.id===S.model);
 const nums=(v,d)=>{const a=String(v||"").split(",").map(x=>parseFloat(x)).filter(x=>Number.isFinite(x)&&x>0);return a.length?a:d};
@@ -298,13 +307,13 @@ const HI={emi:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h1
 const hic=k=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HI[k]}</svg>`;
 const toBook=()=>document.getElementById("book").scrollIntoView({behavior:"smooth"});
 function homeTop(){
- const L=(e,h)=>S.lang==="hi"?h:e;
+ const L=tr;
  const tiles=a=>`<div class="htiles">${a.map(x=>`<button onclick="${x[2]}">${hic(x[0])}<span>${x[1]}</span></button>`).join("")}</div>`;
  return `<div class="hero"><div><p class="e">${t("eb")}</p><p class="hh">${t("hero")}</p><p>${t("herosub")}</p><button class="hbtn" onclick="toBook()">${L("Explore Scooters","स्कूटर देखें")} →</button></div></div>
- ${tiles([["emi",L("EMI / Rent","EMI / किराया"),"toBook()"],["pin",L("Pickup at Hub","हब से पिकअप"),"openTab('service','near')"],["kyc",L("KYC at Hub","हब पर KYC"),"openHelp()"],["help",L("Support","मदद"),"openHelp()"]])}
+ ${tiles([["emi",L("EMI / Rent","EMI / किराया"),"toBook()"],["pin",L("Pickup at Hub","हब से पिकअप"),"openTab('service','near')"],["kyc",L("KYC at Hub","हब पर KYC"),"kycInfo()"],["help",L("Support","मदद"),"location.href='chat.html'"]])}
  <div class="hx"><div><h2>${L("Exchange Scooty","स्कूटी एक्सचेंज")}</h2><p>${esc((SET&&SET.ex_banner)||L("Old scooter, new start. Get an instant estimate.","पुरानी दें, नई लें। तुरंत अनुमान पाएँ।"))}</p><button onclick="location.href='exchange.html'">${L("Exchange Now","अभी बदलें")} →</button></div><img src="thumb.png" alt=""></div>
  <div class="hq"><b>${L("Quick Access","जल्दी पहुँचें")}</b><button onclick="openTab('service')">${L("See All","सब देखें")} →</button></div>
- ${tiles([["tool",L("Service History","सर्विस हिस्ट्री"),"location.href='service-history.html'"],["gift",L("Referral Rewards","रेफ़रल इनाम"),"location.href='refer.html'"],["chat",L("Live Chat","लाइव चैट"),"location.href='chat.html'"],["lang",L("हिंदी","English"),"setLang(S.lang==='hi'?'en':'hi')"]])}
+ ${tiles([["tool",L("Service History","सर्विस हिस्ट्री"),"location.href='service-history.html'"],["gift",L("Referral Rewards","रेफ़रल इनाम"),"location.href='refer.html'"],["chat",L("Live Chat","लाइव चैट"),"location.href='chat.html'"],["lang",L("Language","भाषा"),"pickLang()"]])}
  <div class="hr">${hic("gift")}<div><b>${L("Refer a Friend","दोस्त को बुलाएँ")}</b><br><small>${L("Get exciting rewards","इनाम पाएँ")}</small></div><button onclick="location.href='refer.html'">${L("Invite","बुलाएँ")} →</button></div>`}
 function viewBody(){
  const m=S.model?mod():null;
@@ -384,11 +393,11 @@ function render(){
  if(S.tab&&S.tab!=="home"){return renderTab()}
  document.body.classList.remove("nofoot");
  $("#bar").style.display="";
- $("#app").innerHTML=view();$("#app").dataset.s=S.step;
+ $("#app").innerHTML=view();$("#app").dataset.s=S.step;document.body.classList.toggle("home0",S.step===0);
  $("#bar").innerHTML=[0,1,2,3].map(i=>`<li class="${i<S.step?"dn":i===S.step?"on":""}"><i>${i<S.step?"✓":i+1}</i>${t("st"+i)}</li>`).join("");$("#bar").style.display=S.step>3?"none":"flex";
  const last=S.step===4,lbl=S.step===3?t("book"):last?t("again"):t("next");
  $("#foot").firstElementChild.innerHTML=(S.step>0&&!last?`<button class="back" onclick="goBack()" aria-label="Back">←</button>`:"")+`<button class="cta" ${ready()&&!S.busy?"":"disabled"} onclick="${last?"reset()":"next()"}">${lbl}</button>`;
- document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";paintTabs();
+ document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent="🌐";paintTabs();
 }
 function reset(){Object.assign(S,{step:0,city:"",hub:"",type:"",model:"",err:""});var k=HD;HD=0;render();window.scrollTo(0,0);if(k>0){try{history.go(-k)}catch(x){}}}
 const $=s=>document.querySelector(s);
@@ -416,7 +425,7 @@ async function sendReset(){
 function renderRec(){
  $("#bar").style.display="none";$("#app").dataset.s="my";
  $("#app").innerHTML=`<h1>${t("newpw")}</h1><p class="sub">${t("newpws")}</p><label for="np1">${t("pw")}</label><input id="np1" type="password" autocomplete="new-password" oninput="S.np=this.value">${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:""}<p style="margin-top:14px"><button class="cta" style="width:100%" onclick="saveNewPw()">${t("savepw")}</button></p>`;
- document.body.classList.add("nofoot");$("#foot").firstElementChild.innerHTML="";document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";paintTabs()}
+ document.body.classList.add("nofoot");$("#foot").firstElementChild.innerHTML="";document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent="🌐";paintTabs()}
 async function saveNewPw(){
  if((S.np||"").length<6){S.err=t("e_pw");return renderRec()}
  const r=await SB.auth.updateUser({password:S.np});
@@ -474,7 +483,7 @@ async function checkUpdate(){
   el.hidden=false;
  }catch(e){}
 }
-const APP_VER="3.7";
+const APP_VER="3.8";
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
 crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 22h14"/>',
@@ -534,7 +543,7 @@ async function removeAvatar(){
  try{const r=await SB.storage.from("avatars").remove([avPath()]);
   if(!r.error){S.avUrl="";S.note=""}}catch(x){}render()}
 /* VoltEase ID and My Scooters */
-const L2=(en,hi)=>S.lang==="hi"?hi:en;
+const L2=(en,hi)=>tr(en,hi);
 async function loadVid(){
  const id=S.user&&S.user.id;if(!id||S.vidChk===id)return;S.vidChk=id;S.vid="";
  try{const r=await SB.rpc("my_voltease_id");
@@ -662,7 +671,7 @@ function renderTab(){
  $("#bar").style.display="none";$("#app").dataset.s="tab";
  const tb=S.tab;$("#app").innerHTML=tb==="service"?serviceView():tb==="member"?memberView():profileView();
  $("#foot").firstElementChild.innerHTML="";document.body.classList.add("nofoot");
- document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent=S.lang==="hi"?"EN":"हिं";paintTabs()}
+ document.documentElement.lang=S.lang==="hi"?"hi":"en";$("#lang").textContent="🌐";paintTabs()}
 function renderMy(){render()}
 /* ---------- sign in / sign up card (used by Service and Profile) ---------- */
 function authCard(title,sub){
@@ -795,7 +804,7 @@ function payHtml(){
  <div class="mut">${esc(new Date(b.created_at).toLocaleDateString("en-IN"))} · ${t("st_"+b.status)}</div></div>`).join(""))}
 function settingsHtml(){
  const th=(()=>{try{return localStorage.getItem("ve_theme")||"auto"}catch(x){return"auto"}})();
- return `<div class="lbl">${t("langL")}</div><div class="chips"><button class="chip ${S.lang==="en"?"sel":""}" onclick="setLang('en')">English</button><button class="chip ${S.lang==="hi"?"sel":""}" onclick="setLang('hi')">हिंदी</button></div>
+ return `<div class="lbl">${t("langL")}</div><div class="chips"><button class="chip sel" onclick="pickLang()">${LANGS[S.lang]} ▾</button></div>
  <div class="lbl">${t("themeL")}</div><div class="chips">${["auto","light","dark"].map(v=>`<button class="chip ${th===v?"sel":""}" onclick="applyTheme('${v}');render()">${t("th_"+v)}</button>`).join("")}</div>
  <div class="lbl">${t("acctL")}</div>${S.dreq?delView():delView()}`}
 function aboutHtml(){
@@ -813,11 +822,11 @@ function askCancel(id){S.cx=id;render()}
 async function doCancel(id){
  const r=await SB.from("bookings").update({status:"cancelled"}).eq("id",id);
  S.cx="";if(r.error){S.err=r.error.message}else{S.err="";S.note=t("cxdone")}await loadMy()}
-document.getElementById("lang").onclick=()=>setLang(S.lang==="en"?"hi":"en");
+document.getElementById("lang").onclick=pickLang;
 document.getElementById("hp").onclick=openHelp;
 SB.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){S.rec=true;S.my=false;S.err="";S.note="";renderRec()}});
 S.tab="home";S.sub="";S.amode="in";
-try{const l=localStorage.getItem("ve_lang_app");if(l==="hi"||l==="en")S.lang=l;applyTheme(localStorage.getItem("ve_theme")||"auto")}catch(e){}
+try{const l=localStorage.getItem("ve_lang_app");if(T[l])S.lang=l;applyTheme(localStorage.getItem("ve_theme")||"auto")}catch(e){}
 try{history.replaceState({s:0,d:0,tab:"home",sub:""},"")}catch(x){}
 render();load();
 
